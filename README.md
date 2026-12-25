@@ -9,8 +9,10 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 | `index.html` | Toda la app: curso, ejercicios, pantallas y conexión con el servidor. No necesita compilarse. |
 | `oso.jpg`, `cara.jpg`, `icono-*.png` | Imágenes de Osito y el ícono de la app. |
 | `manifest.webmanifest` | Permite fijar la app en la pantalla de inicio del teléfono. |
-| `words.js` | Sección Words: repaso espaciado de vocabulario con audio. |
-| `words.json` | 4054 palabras del mazo de vocabulario: palabra, traducción, frase de ejemplo, traducción de la frase y grupo. |
+| `words.js` | Banco de palabras: pruebas, plazos y avance por nivel. |
+| `hoy.js` | Sesión Today, repaso de gramática y listening. |
+| `gramatica.js` | 575 frases para repasar los 115 temas de gramática. |
+| `words.json` | 4054 palabras: palabra, traducción, ejemplo, traducción del ejemplo, grupo, unidad y orden. |
 | `audio/` | Un audio por palabra; el nombre es la posición de la palabra en `words.json`. |
 | `vendor/supabase.js` | Librería de Supabase (versión 2.119.2), incluida para no depender de otro sitio. |
 | `supabase/migrations/` | Tablas y reglas de seguridad de la base de datos. |
@@ -20,7 +22,9 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 
 - **Entrada:** con Google. Solo entran los correos de la tabla `permitidos` (tope de 5).
 - **Prueba de nivel:** la primera vez, la persona elige entre empezar de cero o hacer la prueba. La prueba hace dos preguntas por unidad (una de gramática y una de armar la frase), se detiene al fallar las dos de una unidad o al sumar tres fallos, y ubica a la persona en la primera unidad donde falló. Las unidades anteriores quedan abiertas para repasar. Se puede repetir desde el inicio con "Level test".
-- **Words:** repaso diario de vocabulario. Cada tarjeta suena, muestra la palabra y una frase de ejemplo, y la persona marca Again, Good o Easy; lo que falla vuelve pronto y lo que sabe se espacia cada vez más. Las palabras nuevas por día (5 a 30), el punto de partida (básicas, intermedias o avanzadas) y los paquetes por tema se eligen en "Words settings". El contador del inicio suma curso y mazo sin contar dos veces las palabras que están en ambos (4451 en total).
+- **Today:** la sesión diaria, en cinco partes: palabras, gramática, lección nueva, listening y charla. Cada parte se marca al terminarla.
+- **Words:** banco de 4054 palabras repartido por nivel (A1 500, A2 700, B1 1000, B2 1100, C1 754) y por unidad. Cada palabra pasa cuatro pruebas en días distintos: leerla, oírla, escribirla y armar una frase. Los plazos son 1, 3, 7 y 21 días; si a los 21 la escribe bien, queda dominada y sigue volviendo a los 45, 90 y 180. Si falla, baja de etapa y vuelve mañana. Quien entra por la prueba de nivel comprueba también las palabras de los niveles anteriores.
+- **Gramática:** 115 temas con repaso a los 1, 3, 7, 16, 35 y 90 días, con frases propias que rotan (`gramatica.js`).
 - **Progreso:** se guarda en el teléfono y en la nube (tabla `progreso`); cada persona ve solo lo suyo.
 - **Conversación:** la app llama a la función `osito`, y esta habla con Gemini. La clave de Gemini vive solo en los secretos de Supabase (`GEMINI_API_KEY`), nunca en este repositorio.
 - **Voz:** la app graba la voz de la persona y se la envía a Gemini, que escucha el audio real, corrige palabras y pronunciación, y responde con su propia voz. Si la voz de Gemini no está disponible, se usa la del teléfono.

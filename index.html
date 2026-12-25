@@ -78,7 +78,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
   transition: transform .06s, box-shadow .06s;
 }
 .boton:active { transform: translateY(4px); box-shadow: 0 0 0 var(--cielo-osc); }
-.boton:disabled { background: var(--gris); color: #9aa6ae; box-shadow: 0 4px 0 var(--gris-osc); cursor: default; transform: none; }
+.boton:disabled, .boton.verde:disabled { background: var(--gris); color: #9aa6ae; box-shadow: 0 4px 0 var(--gris-osc); cursor: default; transform: none; }
 .boton.claro { background: var(--nieve); color: var(--tinta); box-shadow: 0 0 0 2px var(--borde) inset, 0 4px 0 var(--borde); }
 .boton.claro:active { box-shadow: 0 0 0 2px var(--borde) inset; }
 .boton.verde { background: var(--verde); box-shadow: 0 4px 0 var(--verde-osc); }
@@ -194,6 +194,30 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .pronto svg { width: 20px; height: 20px; flex: none; }
 .pronto i { margin-left: auto; font-style: normal; font-size: .8rem; flex: none; }
 
+/* Today, palabras y avance */
+.insignia { background: var(--nieve); color: var(--tinta); border-radius: 99px; padding: 1px 10px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.partes { display: flex; flex-direction: column; gap: 10px; }
+.parte { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; min-height: 62px; padding: 8px 14px; border: 0; border-radius: 18px; background: var(--nieve); box-shadow: 0 0 0 2px var(--borde) inset, 0 4px 0 var(--borde); }
+.parte b { display: block; font-size: 1.05rem; } .parte small { color: var(--tinta-suave); font-weight: 700; }
+.parte .punto { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--gris); font-weight: 800; }
+.parte .punto svg { width: 22px; height: 22px; }
+.parte.sigue { background: var(--hielo); box-shadow: 0 0 0 2px var(--cielo) inset, 0 4px 0 var(--cielo); } .parte.sigue .punto { background: var(--cielo); color: var(--nieve); }
+.parte.lista .punto { background: var(--verde); color: var(--nieve); }
+.hoy .saludo { margin-top: 14px; }
+.palabra { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
+.palabra b { font-family: var(--titulo); font-size: clamp(1.8rem, 9vw, 2.6rem); line-height: 1.05; overflow-wrap: anywhere; min-width: 0; }
+.ejemplo { border: 2px solid var(--borde); border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.significado { margin-top: 16px; background: var(--hielo); border-radius: 16px; padding: 14px 16px; }
+.significado b { display: block; font-size: 1.25rem; overflow-wrap: anywhere; } .significado span { display: block; margin-top: 4px; color: var(--tinta-suave); font-weight: 700; overflow-wrap: anywhere; }
+.burbuja small { display: block; margin-top: 4px; font-size: .95rem; color: var(--tinta-suave); }
+.forma { margin: 0 0 10px; font-size: 1.25rem; font-weight: 800; letter-spacing: .06em; color: var(--cielo-osc); overflow-wrap: anywhere; }
+.avance { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.avance > b { flex: none; width: 34px; font-family: var(--titulo); font-size: 1.2rem; } .avance > div { flex: 1; min-width: 0; }
+.avance small { display: block; margin-top: 4px; color: var(--tinta-suave); font-weight: 700; }
+.avance .barra { position: relative; } .avance .barra > i { position: absolute; left: 0; top: 0; min-width: 0; } .avance .apr { background: #a9d8f3; } .avance .dom { background: var(--verde); }
+.avance.cerrado { color: #63707a; } .avance.cerrado svg { width: 20px; height: 20px; }
+.ajuste h3 { font-family: var(--titulo); font-size: 1.1rem; margin: 6px 0 8px; }
+
 /* Inicio sin scroll: una unidad a la vista */
 .cuerpo.inicio { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; padding-bottom: 10px; }
 .inicio .saludo { padding: 8px 16px 8px 8px; }
@@ -255,10 +279,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
+<script src="gramatica.js?v=2"></script>
+<script src="words.js?v=2"></script>
+<script src="hoy.js?v=2"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
-let META = 1000;
 
 const I = {
   fuego: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.500 5 10.500A5 5 0 0 1 7 12.500c0-1.500.6-2.800 1.500-3.800.3 1.600 1 2.300 1.800 2.300C10 8 10.500 5 12 2z"/><\/svg>',
@@ -1212,7 +1238,6 @@ const CURSO = [
     { n: 'Advanced connectors', lecciones: [...COHESION, R('repaso-cohesion', COHESION)] } ] }
 ];
 const LECCIONES = CURSO.flatMap((n) => n.unidades.flatMap((u) => u.lecciones || []));
-META = LECCIONES.reduce((n, l) => n + l.palabras.length, 0) + 3420; // lecciones + palabras del mazo que no están en las lecciones
 const UNIDADES = CURSO.flatMap((n) => n.unidades.map((u, k) => Object.assign({ nivel: n.nivel, nivelNombre: n.nombre, num: k + 1, de: n.unidades.length }, u)));
 
 /* ---------- Estado guardado en este navegador ---------- */
@@ -1234,15 +1259,8 @@ const guardar = () => {
   clearTimeout(pendienteNube); pendienteNube = setTimeout(subir, 800);
 };
 const dia = (d) => { const f = new Date(Date.now() - d * 864e5); return f.getFullYear() + '-' + (f.getMonth() + 1) + '-' + f.getDate(); };
-/* Palabras que la persona ya sabe, sin contar dos veces las que están en una lección y en el mazo. */
+/* Por lección: cuántas palabras son solo del curso y cuáles están también en el banco (por su número). */
 const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461,483]],"mi-dia":[3,[190,35,44,40,29,8,250]],"repaso":[0,[]],"abecedario":[0,[509,232,229,245,63,904]],"sonidos-nuevos":[1,[2260,25,759,805,657,878]],"numeros":[2,[2482,205,273,500,580,768,313]],"colores":[1,[425,341,794,258,173,3062,618,166]],"repaso-sonidos":[0,[]],"orden":[1,[151,3723,704,183,147,548,745]],"decir-no":[0,[18,12,141,1201,1847,1234,2327,1363]],"mas-acciones":[2,[21,28,27,39,419,24,1811]],"unir-ideas":[2,[4,97,14,101,109,52,74]],"repaso-frases":[0,[]],"a-an":[1,[423,2475,201,281,123,429,1524,155]],"the":[0,[0,7,152,865,325,130,51,3037,6]],"plural":[1,[218,217,45,47,49,42,724,174]],"cerca-lejos":[2,[184,102,46,930,568,308,53]],"repaso-articulos":[0,[]],"como-es":[1,[66,61,70,518,252,452,56,376]],"como-estas":[1,[1825,2098,288,2080,404,297,1863,164]],"como-lo-haces":[0,[268,282,182,121,187,219,69,139,213]],"mucho-poco":[2,[117,94,104,112,60,75,1723]],"repaso-describir":[0,[]],"it-we-they":[2,[10,226,194,193,449,737,1016]],"de-quien":[6,[1752,539,579]],"me-him-us":[4,[125,36,34,33,305]],"alguien-nadie":[2,[587,851,1826,198,334,852,640]],"repaso-pronombres":[0,[]],"la-s":[6,[454,874,344]],"rutina":[1,[3145,582,502,177,275,144,2011,2395]],"doesnt":[1,[487,357,261,496,31,170,143,283]],"ahora-mismo":[9,[]],"repaso-presente":[0,[]],"preguntas-be":[2,[93,2777,230,62,781,2811,77]],"preguntas-do":[8,[2643]],"respuestas":[2,[83,3,11,2,19,79,111]],"conocer":[2,[1446,41,553,2047,191,364,311]],"repaso-preguntas":[0,[]],"was-were":[3,[2896,55,346,474,641,765]],"pasado-ed":[9,[]],"irregulares":[7,[128,176]],"did":[1,[241,32,856,793,552,360,225,37]],"repaso-pasado":[0,[]],"can-could":[3,[85,659,385,140,291,3831]],"must":[1,[88,380,158,2341,619,119,2311,1487]],"should":[1,[87,642,335,2766,1865,422,3057,234]],"permiso":[3,[135,86,215,1509,792,679]],"repaso-modales":[0,[]],"lugar":[3,[13,118,350,96,338,503]],"tiempo":[3,[3008,1545,257,1878,757,2555]],"movimiento":[2,[80,92,249,91,272,2939,99]],"antes-despues":[0,[95,82,251,189,116,221,209,1142,2810]],"repaso-lugar-tiempo":[0,[]],"mas-que":[6,[1896,2849,2974]],"more-than":[0,[847,242,71,2329,881,3076,978,345,558]],"el-mas":[1,[254,2999,253,2930,108,2060,50,333]],"igual-que":[1,[16,65,741,211,214,535,185,390]],"repaso-comparar":[0,[]],"en-orden":[0,[105,103,98,54,68,854,178,2988,127]],"if":[3,[3089,421,469,910,340,264]],"aunque":[1,[2168,122,255,864,89,363,596,207]],"opinion":[2,[412,1603,277,1779,445,361,438]],"repaso-conectores":[0,[]],"will":[3,[84,645,3411,490,1823,398]],"going-to":[2,[289,584,1782,2252,3488,435,2925]],"fechas-futuras":[2,[1689,491,441,1393,725,2672,1922]],"predicciones":[0,[1074,585,1920,772,505,2901,246,203,755]],"repaso-futuro":[0,[]],"is-made":[4,[394,443,168,180,2169]],"was-built":[6,[1601,2207,331]],"by":[0,[78,465,498,1431,586,559,764,1862,304]],"noticias":[8,[2051]],"repaso-pasiva":[0,[]],"siempre-verdad":[0,[374,1713,2903,1622,613,142,581,2663,196]],"si-puede-pasar":[0,[210,2344,820,276,2828,1750,2703,424,687]],"imaginar":[1,[652,564,2091,343,756,843,466,299]],"a-menos-que":[3,[3275,479,661,1724,3439,508]],"repaso-condicionales":[0,[]],"deducir":[1,[298,1454,171,1238,1522,2159,1284,1215]],"tuve-que":[3,[2910,2314,3400,513,2293,489]],"sugerir":[3,[601,1795,804,1141,1876,726]],"ser-capaz":[1,[76,869,2874,723,634,861,857,1877]],"repaso-modales-b":[0,[]],"phrasal-casa":[2,[3209,3206,3205,3181,3198,3191,3177]],"phrasal-movimiento":[5,[3118,3152,3141,3184]],"phrasal-personas":[2,[3166,3165,3137,3149,3151,3138,3155]],"phrasal-trabajo":[0,[3135,3214,3109,3180,3213,3186,3124,3187,3112]],"repaso-phrasal":[0,[]],"say-tell":[1,[20,239,1912,1686,1646,527,2842,1098]],"preguntas-contadas":[0,[583,703,485,783,595,1195,974,2099,946]],"ordenes-contadas":[1,[244,3431,3021,1794,693,889,2966,729]],"tiempo-contado":[6,[1184,1203,3082]],"repaso-indirecto":[0,[]],"have-done":[3,[237,107,371,159,2389,743]],"for-since":[4,[2589,1219,259,2277,541]],"had-done":[6,[1965,290,3040]],"will-have":[6,[655,1411,1303]],"repaso-perfectos":[0,[]],"habria":[5,[2895,1531,1376,2032]],"ojala":[3,[426,977,1850,2217,1977,3004]],"mezclados":[4,[2773,1297,2491,876,1895]],"formales":[5,[784,1290,2122,1882]],"repaso-condicionales-b2":[0,[]],"pasiva-modales":[3,[2228,1483,235,1706,1020,2251]],"mandar-a-hacer":[1,[2513,3893,3453,2426,3300,2065,1099,377]],"se-dice":[6,[1304,323,790]],"get-pasiva":[7,[2384,3084]],"repaso-pasiva-b2":[0,[]],"modismos-diarios":[8,[3248]],"sentimientos":[2,[2772,905,2307,983,2501,1108,1818]],"van-juntas":[9,[]],"formar-palabras":[3,[1682,1950,2480,2044,2771,1257]],"repaso-modismos":[0,[]],"contraste":[2,[3081,3268,3091,3086,3274,3264,3090]],"causa-resultado":[4,[3088,3257,3259,644,3083]],"sumar-ordenar":[4,[3261,3085,3262,3258,3263]],"proposito":[7,[3266,3265]],"repaso-conectores-b2":[0,[]],"inversion":[5,[2872,1592,58,929]],"resaltar":[6,[975,169,1913]],"enfasis":[5,[1827,862,3060,2118]],"acortar":[7,[224,3278]],"repaso-estructuras":[0,[]],"modismos-trabajo":[7,[3222,3223]],"modismos-gente":[8,[3239]],"modismos-tiempo":[8,[3219]],"frases-naturales":[9,[]],"repaso-expresiones":[0,[]],"formal":[5,[1281,2027,2001,1790]],"suavizar":[8,[1599]],"no-repetir":[6,[3269,3280,3270]],"escribir":[2,[475,2336,2042,899,3023,1103,599]],"repaso-estilo":[0,[]],"solia":[6,[3000,1951,3365]],"pasado-o-perfecto":[9,[]],"iba-a":[7,[2744,1830]],"estados":[0,[2852,59,327,3006,1380,1591,922,1708,395]],"repaso-matices":[0,[]],"conceder":[6,[3255,3271,3254]],"limites":[9,[]],"resumir":[7,[3283,3087]],"opinar":[7,[1793,1379]],"repaso-cohesion":[0,[]]};
-const palabrasAprendidas = () => {
-  let solo = 0; const mazo = new Set();
-  for (const l of LECCIONES) if (est.hechas[l.id] && LX[l.id]) { solo += LX[l.id][0]; for (const id of LX[l.id][1]) mazo.add(id); }
-  const c = (est.w && est.w.c) || {};
-  for (const k in c) if (c[k][1] > 0) mazo.add(+k);
-  return solo + mazo.size;
-};
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 let IA = null, DICT = null, vista = 'entrar', oyendo = false;
@@ -1297,8 +1315,8 @@ const abierta = (u) => !!u && !!u.lecciones && LECCIONES.indexOf(u.lecciones[0])
 
 function inicio() {
   if (!est.diagVisto && !est.xp && !Object.keys(est.hechas).length) return bienvenida();
-  ses = null; vista = 'inicio';
-  const n = palabrasAprendidas(), sig = pendiente();
+  ses = null; vista = 'inicio'; desdeHoy = false;
+  const c = wCuenta(), sig = pendiente();
   if (verU === null) {
     verU = UNIDADES.findIndex((u) => u.lecciones && u.lecciones.includes(LECCIONES[sig]));
     if (verU < 0) verU = UNIDADES.filter((u) => u.lecciones).length - 1;
@@ -1322,10 +1340,10 @@ function inicio() {
         <img src="${OSO}" alt="Osito saluda con los brazos abiertos">
         <div>
           <h2>${hoyListo ? "You practiced today" : (est.xp ? "Keep your streak today" : "Hello! I'm Osito")}</h2>
-          <div class="meta"><div class="barra"><i style="width:${Math.max(1.5, n / META * 100)}%"></i></div><small>${n} of ${META} words</small></div>
+          <div class="meta"><div class="barra"><i style="width:${Math.max(1.5, c.avance * 100)}%"></i></div><small>${c.dom} of ${BANCO} words mastered · ${c.aprendiendo} learning</small></div>
         </div>
       </section>
-      <div class="dos-botones"><button class="boton rosa" id="hablar">${I.chat} Talk</button><button class="boton" id="palabras">Words${wPendientes() ? ` <span class="insignia">${wPendientes()}</span>` : ''}</button></div>
+      <button class="boton verde" id="hoy">Today <span class="insignia">${partesListas()}/5</span></button>
       <div class="pager">
         <button class="flecha" id="antes" aria-label="Unidad anterior" ${verU === 0 ? 'disabled' : ''}>${I.izq}</button>
         <div class="unidad"><b>Level ${u.nivel} · Unit ${u.num}</b><span>${tr(u.n)}</span></div>
@@ -1341,11 +1359,11 @@ function inicio() {
         }).join('')}
       </div>
       <p class="pista">${pista}</p>
-      <div class="fila-enlaces"><button class="enlace" id="borrar">Reset my progress</button><button class="enlace" id="prueba">Level test</button><button class="enlace" id="cerrar-sesion">Sign out</button></div>
+      <div class="fila-enlaces"><button class="enlace" id="avance">My progress</button><button class="enlace" id="borrar">Reset</button><button class="enlace" id="prueba">Level test</button><button class="enlace" id="cerrar-sesion">Sign out</button></div>
     </main>`;
   app.querySelectorAll('.parada:not(.cerrada)').forEach((b) => b.onclick = () => empezar(+b.dataset.i));
-  app.querySelector('#hablar').onclick = hablar;
-  app.querySelector('#palabras').onclick = () => palabras();
+  app.querySelector('#hoy').onclick = hoy;
+  app.querySelector('#avance').onclick = wAvance;
   app.querySelector('#antes').onclick = () => { verU--; inicio(); };
   app.querySelector('#despues').onclick = () => { verU++; inicio(); };
   app.querySelector('#prueba').onclick = empezarDiag;
@@ -1414,6 +1432,8 @@ function finDiag() {
   let destino = us.findIndex((u, i) => s.res[i] && s.res[i].mal > 0);
   if (destino < 0) destino = s.cola.length ? s.cola[0].u : us.length - 1;
   us.slice(0, destino).forEach((u) => u.lecciones.forEach((l) => { est.hechas[l.id] = true; }));
+  wEstado().base = Math.max(wEstado().base, destino);
+  gSembrar(us.slice(0, destino).flatMap((u) => u.lecciones));
   est.diagVisto = true; guardar();
   ses = null; verU = null; vista = 'resultado';
   const u = us[destino];
@@ -1446,25 +1466,31 @@ function empezar(i) {
 function paso() {
   const s = ses, p = s.cola[0];
   if (!p) return s.diag ? finDiag() : final();
+  if (s.libre) wCallar();
   s.resp = null; s.estado = 'pensando';
   let centro = '';
-  if (p.t === 'tip') {
+  const ver = p.t === 'tip' || p.t === 'carta'; // pantallas para mirar, sin respuesta
+  if (p.t === 'carta') {
+    centro = `<div class="palabra"><button class="altavoz grande" data-say="${esc(p.d[0])}" aria-label="Listen to the word">${I.voz}</button><b>${esc(p.d[0])}</b></div>
+      <div class="ejemplo">${hayVoz() ? `<button class="altavoz" data-say="${esc(p.d[2])}" aria-label="Listen to the example">${I.voz}</button>` : ''}<span>${esc(p.d[2])}</span></div>
+      <div class="significado"><b>${esc(p.d[1])}</b><span>${esc(p.d[3])}</span></div>`;
+  } else if (p.t === 'tip') {
     centro = `<span class="etiqueta">New rule</span><h2 class="pregunta">${esc(tr(s.l.nombre))}</h2>
       <div class="tip"><button class="enlace ayuda" id="ayuda">Help in Spanish</button><p id="explica" hidden>${esc(p.cuerpo)}</p><div class="tabla">${p.ej.map((e) =>
         `<div>${hayVoz() ? `<button class="altavoz" data-say="${esc(e[0])}" aria-label="Escuchar ${esc(e[0])}">${I.voz}</button>` : ''}<b>${esc(e[0])}</b><span>${esc(e[1])}</span></div>`).join('')}</div></div>`;
   } else if (p.t === 'elige') {
     centro = `<h2 class="pregunta">${esc(enq(p.q))}</h2>
-      ${p.dice && hayVoz() ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja"><button class="altavoz" data-say="${esc(p.dice)}" aria-label="Escuchar">${I.voz}</button>${esc(p.dice)}</div></div>` : ''}
+      ${p.dice && (hayVoz() || p.wid != null) ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja"><button class="altavoz" data-say="${esc(p.dice)}" aria-label="Escuchar">${I.voz}</button><span>${esc(p.dice)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>` : ''}
       <div class="opciones">${mezclar(p.ops).map((o) => `<button class="opcion" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   } else if (p.t === 'escucha') {
-    centro = `<h2 class="pregunta">What do you hear?</h2>
+    centro = `<h2 class="pregunta">${p.titulo || 'What do you hear?'}</h2>
       <div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en)}" aria-label="Escuchar la frase">${I.voz}</button></div></div>
       <div class="opciones">${mezclar(p.ops).map((o) => `<button class="opcion" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   } else if (p.t === 'ordena') {
     const fichas = mezclar(p.en.split(' ').concat(p.extra || []));
     s.fichas = fichas; s.resp = [];
-    centro = `<h2 class="pregunta">Write this in English</h2>
-      <div class="escena"><img src="${OSO}" alt=""><div class="burbuja">${esc(p.es)}</div></div>
+    centro = `<h2 class="pregunta">${esc(p.titulo || 'Write this in English')}</h2>
+      ${p.dicta ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en || p.resp[0])}" aria-label="Listen to the sentence">${I.voz}</button></div></div>` : `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja"><span>${esc(p.es)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>`}
       <div class="renglon" id="renglon" aria-label="Tu frase"></div>
       <div class="banco" id="banco">${fichas.map((f, k) => `<button class="ficha" data-k="${k}">${esc(f)}</button>`).join('')}</div>`;
   } else if (p.t === 'pares') {
@@ -1472,8 +1498,9 @@ function paso() {
     centro = `<h2 class="pregunta">Match the pairs</h2>
       <div class="pares">${izq.map((a, k) => `<button class="opcion" data-lado="en" data-v="${esc(a)}">${esc(a)}</button><button class="opcion" data-lado="es" data-v="${esc(der[k])}">${esc(der[k])}</button>`).join('')}</div>`;
   } else if (p.t === 'escribe') {
-    centro = `<h2 class="pregunta">Write this in English</h2>
-      <div class="escena"><img src="${OSO}" alt=""><div class="burbuja">${esc(p.es)}</div></div>
+    centro = `<h2 class="pregunta">${esc(p.titulo || 'Write this in English')}</h2>
+      ${p.dicta ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en || p.resp[0])}" aria-label="Listen to the sentence">${I.voz}</button></div></div>` : `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja"><span>${esc(p.es)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>`}
+      ${p.forma ? `<p class="forma">${esc(p.forma)}</p>` : ''}
       <label for="campo" class="etiqueta">Your answer</label>
       <input class="campo" id="campo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in English">`;
   }
@@ -1481,17 +1508,18 @@ function paso() {
     <div class="tope">
       <button class="cerrar" id="salir" aria-label="Salir de la lección">${I.x}</button>
       <div class="barra"><i style="width:${Math.max(4, s.hechos / s.total * 100)}%"></i></div>
-      ${s.diag ? '' : `<span class="dato vidas">${I.corazon}${s.vidas}</span>`}
+      ${s.diag || s.libre ? '' : `<span class="dato vidas">${I.corazon}${s.vidas}</span>`}
     </div>
-    <main class="cuerpo">${s.diag ? '<span class="etiqueta">Level test</span>' : ''}${centro}</main>
-    <footer class="pie" id="pie"><button class="boton ${p.t === 'tip' ? '' : 'verde'}" id="accion" ${p.t === 'tip' ? '' : 'disabled'}>${p.t === 'tip' ? 'Got it' : 'Check'}</button></footer>`;
+    <main class="cuerpo">${s.diag ? '<span class="etiqueta">Level test</span>' : s.libre ? `<span class="etiqueta">${esc(p.t === 'carta' ? 'New word' : p.etiqueta || s.etiqueta)}</span>` : ''}${centro}</main>
+    <footer class="pie" id="pie"><button class="boton ${ver ? '' : 'verde'}" id="accion" ${ver ? '' : 'disabled'}>${ver ? 'Got it' : 'Check'}</button></footer>`;
 
   const accion = app.querySelector('#accion');
-  app.querySelector('#salir').onclick = s.diag ? finDiag : inicio;
-  app.querySelectorAll('[data-say]').forEach((b) => b.onclick = () => decir(b.dataset.say));
+  app.querySelector('#salir').onclick = s.diag ? finDiag : volver;
+  app.querySelectorAll('[data-say]').forEach((b) => b.onclick = () => suena(p, b.dataset.say));
+  if (s.libre && (p.t === 'carta' || p.t === 'escucha' || p.dicta || p.dice)) suena(p, p.t === 'carta' ? p.d[0] : p.en || p.dice || p.resp[0]);
   const ayuda = app.querySelector('#ayuda');
   if (ayuda) ayuda.onclick = () => { app.querySelector('#explica').hidden = false; ayuda.hidden = true; };
-  accion.onclick = () => (p.t === 'tip' ? avanzar(true, true) : comprobar());
+  accion.onclick = () => (ver ? avanzar(true, true) : comprobar());
 
   if (p.t === 'elige' || p.t === 'escucha') {
     app.querySelectorAll('.opcion').forEach((b) => b.onclick = () => {
@@ -1532,17 +1560,20 @@ function paso() {
   }
 }
 
+/* Las palabras del banco suenan con su audio; las frases, con la voz del teléfono. */
+function suena(p, texto) { if (p.wid != null && W.datos && texto === W.datos[p.wid][0]) wSonar(p.wid); else decir(texto); }
+
 function comprobar() {
   const s = ses, p = s.cola[0];
   let ok = false, buena = '';
   if (p.t === 'elige' || p.t === 'escucha') {
     ok = s.resp === p.ok; buena = p.t === "escucha" && p.en !== p.ok ? p.en + " = " + p.ok : p.ok;
     app.querySelectorAll('.opcion').forEach((b) => { if (b.dataset.v === p.ok) b.classList.add('bien'); else if (b.dataset.v === s.resp) b.classList.add('mal'); b.classList.remove('elegida'); });
-    if (ok && p.say) decir(p.say);
+    if (ok && p.say) suena(p, p.say);
   } else if (p.t === 'ordena') {
-    ok = limpio(s.resp.map((k) => s.fichas[k]).join(' ')) === limpio(p.en); buena = p.en; if (ok) decir(p.en);
+    ok = limpio(s.resp.map((k) => s.fichas[k]).join(' ')) === limpio(p.en); buena = p.en; if (ok) suena(p, p.en);
   } else if (p.t === 'escribe') {
-    ok = p.resp.map(limpio).includes(limpio(s.resp || '')); buena = p.resp[0]; app.querySelector('#campo').disabled = true; if (ok) decir(p.resp[0]);
+    ok = p.resp.map(limpio).includes(limpio(s.resp || '')); buena = p.resp[0]; app.querySelector('#campo').disabled = true; if (ok) suena(p, p.resp[0]);
   }
   veredicto(ok, buena, false);
 }
@@ -1553,7 +1584,7 @@ function veredicto(ok, buena, sinCastigo) {
   const pie = app.querySelector('#pie');
   pie.hidden = false;
   const fallo = !ok && !sinCastigo;
-  if (fallo && !s.diag) s.vidas--;
+  if (fallo && !s.diag && !s.libre) s.vidas--;
   pie.className = 'pie ' + (fallo ? 'mal' : 'bien');
   const frases = ['Great job!', 'Correct!', 'Well done!', 'Nice!'];
   pie.innerHTML = `<p class="veredicto">${fallo ? (s.diag ? 'Not yet.' : 'Almost. We will review it at the end.') : frases[s.hechos % frases.length]}</p>
@@ -1569,6 +1600,7 @@ function veredicto(ok, buena, sinCastigo) {
 
 function avanzar(ok, esTip) {
   if (ses.diag) return avanzarDiag(ok);
+  if (ses.libre) return avanzarLibre(ok);
   const s = ses, p = s.cola.shift();
   if (ok) { s.hechos++; if (!esTip && !p.repetido) s.primeras++; }
   else { s.fallos++; p.repetido = true; s.cola.push(p); }
@@ -1585,7 +1617,7 @@ function sinVidas() {
     <footer class="pie"><button class="boton" id="otra">Try again</button><button class="enlace" id="volver">Back to home</button></footer>`;
   const i = LECCIONES.indexOf(ses.l);
   app.querySelector('#otra').onclick = () => empezar(i);
-  app.querySelector('#volver').onclick = inicio;
+  app.querySelector('#volver').onclick = volver;
 }
 
 function final() {
@@ -1594,12 +1626,11 @@ function final() {
   const precision = Math.round(s.primeras / preguntas * 100);
   const puntos = 10 + (s.fallos === 0 ? 5 : 0);
   est.xp += puntos; est.hechas[s.l.id] = true;
-  if (est.ultimo !== dia(0)) { est.racha = est.ultimo === dia(1) ? est.racha + 1 : 1; est.ultimo = dia(0); }
-  guardar();
+  wDesdeLeccion(s.l); gDesdeLeccion(s.l); hecho('lesson');
   app.innerHTML = `<main class="cuerpo final">
       <img src="${OSO}" alt="Osito celebra">
       <h2>${s.fallos === 0 ? 'Perfect lesson!' : 'Lesson complete!'}</h2>
-      <p>${nueva && s.l.palabras.length ? `You learned ${s.l.palabras.length} new words. You have ${palabrasAprendidas()} of ${META}.` : 'Review helps you remember.'}</p>
+      <p>${nueva && s.l.palabras.length ? `${s.l.palabras.length} new words. They come back tomorrow in your review.` : 'Review helps you remember.'}</p>
       <div class="premios">
         <div class="premio">Points<div>+${puntos}</div></div>
         <div class="premio">Accuracy<div>${precision}%</div></div>
@@ -1607,7 +1638,7 @@ function final() {
       </div>
     </main>
     <footer class="pie"><button class="boton" id="listo">Continue</button></footer>`;
-  app.querySelector('#listo').onclick = inicio;
+  app.querySelector('#listo').onclick = volver;
   app.querySelector('#listo').focus();
 }
 
@@ -1649,7 +1680,7 @@ function hablar() {
   app.innerHTML = `
     <div class="tope">
       <button class="cerrar" id="salir" aria-label="Volver al inicio">${I.x}</button>
-      <h1 class="titulo-chat">Talk with Osito</h1>
+      <h1 class="titulo-chat">Talk with Osito</h1>${desdeHoy ? `<span class="dato" style="color:var(--verde-osc)">${Math.min(TURNOS, tEstado().talk)}/${TURNOS}</span>` : ''}
     </div>
     <main class="cuerpo" id="hilo">
       <div class="temas">${TEMAS.map((t, k) => `<button class="tema ${k === c.k ? 'activo' : ''}" data-k="${k}">${t.nombre}</button>`).join('')}</div>
@@ -1670,7 +1701,7 @@ function hablar() {
   texto.value = c.borrador;
   hilo.scrollTop = hilo.scrollHeight;
   texto.oninput = () => { c.borrador = texto.value; };
-  app.querySelector('#salir').onclick = () => { if (DICT && oyendo) DICT.stop().catch(() => {}); inicio(); };
+  app.querySelector('#salir').onclick = () => { if (DICT && oyendo) DICT.stop().catch(() => {}); volver(); };
   app.querySelectorAll('.tema').forEach((b) => b.onclick = () => { if (!c.ocupado) { nuevoChat(+b.dataset.k); hablar(); } });
   app.querySelectorAll('[data-say]').forEach((b) => b.onclick = () => decir(b.dataset.say));
   app.querySelectorAll('.ver-trad').forEach((b) => b.onclick = () => { b.previousElementSibling.hidden = false; b.hidden = true; });
@@ -1705,7 +1736,7 @@ async function mandar(audio) {
     if (r.pron) mio.pron = String(r.pron);
     c.msgs.push({ de: 'oso', en: r.en, es: typeof r.es === 'string' ? r.es : '', audio: r.audio || null });
     if (est.ultimo !== dia(0)) { est.racha = est.ultimo === dia(1) ? est.racha + 1 : 1; est.ultimo = dia(0); }
-    est.xp += 2; guardar();
+    est.xp += 2; hablado(); guardar();
     c.ocupado = false;
     if (vista === 'hablar') hablar();
     // Conversación de voz: cuando Osito termina de hablar, el micrófono se abre otra vez.
@@ -1855,7 +1886,7 @@ async function entrar(sesion) {
   // Si hay progreso en este teléfono y en la nube, se queda con el más avanzado y junta las lecciones hechas.
   const fuentes = [local, nube].filter((x) => x && typeof x === 'object');
   est.diagVisto = fuentes.some((f) => f.diagVisto);
-  est.w = fuentes.map((f) => f.w).filter((x) => x && typeof x === 'object').sort((a, b) => Object.keys(b.c || {}).length - Object.keys(a.c || {}).length)[0];
+  juntar(fuentes);
   for (const f of fuentes) {
     Object.assign(est.hechas, f.hechas || {});
     if ((f.xp || 0) >= est.xp) { est.xp = f.xp || 0; est.racha = f.racha || 0; est.ultimo = f.ultimo || ''; }
@@ -1880,6 +1911,5 @@ async function arrancar() {
 }
 arrancar();
 </script>
-<script src="words.js"></script>
 </body>
 </html>

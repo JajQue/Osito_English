@@ -1,209 +1,169 @@
-/* Osito English · Words: repaso espaciado de vocabulario con audio.
-   Las palabras y los audios salen de words.json y audio/N.mp3 (N es la posición en words.json).
-   Usa lo que define index.html: est, guardar, app, I, esc, decir, inicio, dia, vista, UNIDADES, LECCIONES, pendiente.
-   Por palabra se guarda [día en que toca, intervalo en días, facilidad x100]. */
-const W = { datos: null, cargando: null, cola: [], hechas: 0, nuevas: 0, total: 0, extra: 0, audio: null, enLecciones: null };
+/* Osito English · Words: dominio del banco de palabras.
+   words.json: [palabra, significado, ejemplo, ejemplo en español, grupo, unidad 0-28, puesto en el orden]. audio/N.mp3 usa la posición N.
+   Cada palabra pasa cuatro pruebas en días distintos: leerla, oírla, escribirla y armar una frase con ella.
+   Después de la cuarta espera 21 días; si la escribe bien entonces, queda dominada y se sigue repasando cada vez más tarde.
+   Por palabra se guarda [día en que toca, etapa]. Etapa = pruebas pasadas; desde DOMINADA está dominada. */
+const W = { datos: null, cargando: null, orden: null, audio: null };
 const HOY = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-const GRUPOS = { 1: 'Basic', 2: 'Intermediate', p: 'Phrasal verb', i: 'Idiom', k: 'Connector', t: 'Technology', l: 'Legal', m: 'Medicine', c: 'Science', n: 'Business' };
-const PAQUETES = ['t', 'l', 'm', 'c', 'n'];
-const RANGO = { 1: 1, 2: 2, p: 3, i: 3, k: 3 };
+const PLAZOS = [1, 3, 7, 21, 45, 90, 180];
+const DOMINADA = 5;
+const BANCO = 4054;
+const CUPOS = { A1: 500, A2: 700, B1: 1000, B2: 1100, C1: 754 };
 const POR_DIA = [5, 10, 15, 20, 30];
-
-(function estilos() {
-  const s = document.createElement('style');
-  s.textContent = `
-.dos-botones { display: flex; gap: 10px; }
-.inicio .dos-botones .boton { flex: 1; margin-top: 0; min-width: 0; }
-.insignia { background: var(--nieve); color: var(--cielo-osc); border-radius: 99px; padding: 1px 9px; font-size: .85rem; font-variant-numeric: tabular-nums; }
-.palabra { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
-.palabra b { font-family: var(--titulo); font-size: clamp(1.8rem, 9vw, 2.6rem); line-height: 1.05; overflow-wrap: anywhere; }
-.ejemplo { border: 2px solid var(--borde); border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
-.significado { margin-top: 16px; background: var(--hielo); border-radius: 16px; padding: 14px 16px; }
-.significado b { display: block; font-size: 1.25rem; overflow-wrap: anywhere; }
-.significado span { display: block; margin-top: 4px; color: var(--tinta-suave); font-weight: 700; overflow-wrap: anywhere; }
-.notas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.notas .boton { flex-direction: column; gap: 0; padding: 8px 4px; min-height: 58px; }
-.notas .boton small { font-weight: 700; font-size: .75rem; opacity: .85; }
-.ajuste { margin: 0 0 20px; }
-.ajuste h3 { font-family: var(--titulo); font-size: 1.1rem; margin: 0 0 8px; }
-.fichas-ajuste { display: flex; flex-wrap: wrap; gap: 8px; }`;
-  document.head.appendChild(s);
-})();
+const maxRepasos = () => wEstado().n * 10; // tope por sesión: con 10 nuevas al día, 100 repasos
 
 function wEstado() {
-  if (!est.w || typeof est.w !== 'object') est.w = {};
+  if (!est.w || est.w.v !== 2) est.w = { v: 2, c: {}, n: est.w && POR_DIA.includes(est.w.n) ? est.w.n : 10, base: 0 };
   const w = est.w;
-  if (!w.c || typeof w.c !== 'object') w.c = {};
-  if (!w.packs || typeof w.packs !== 'object') w.packs = {};
-  if (!POR_DIA.includes(w.n)) w.n = 10;
-  if (![1, 2, 3].includes(w.desde)) {
-    // Punto de partida según el nivel de las lecciones: A1 y A2 básicas, B1 intermedias, B2 y C1 avanzadas.
-    const u = UNIDADES.find((x) => x.lecciones && x.lecciones.includes(LECCIONES[Math.min(pendiente(), LECCIONES.length - 1)]));
-    w.desde = !u || u.nivel[0] === 'A' ? 1 : u.nivel === 'B1' ? 2 : 3;
-  }
-  if (!Array.isArray(w.hoy) || w.hoy[0] !== HOY()) w.hoy = [HOY(), 0];
+  if (!Array.isArray(w.hoy) || w.hoy[0] !== HOY()) w.hoy = [HOY(), 0, 0];
   return w;
 }
-
-/* Cuántas palabras tocan hoy (repasos + nuevas que quedan). Sirve para el botón del inicio sin cargar el archivo. */
+const wVencidas = () => { const c = wEstado().c, h = HOY(); return Object.keys(c).map(Number).filter((id) => c[id][0] <= h).sort((a, b) => c[a][0] - c[b][0] || a - b); };
+/* Cuántas tocan hoy, sin necesidad de tener cargado words.json. */
 function wPendientes() {
-  const w = wEstado(), hoy = HOY();
-  let n = 0;
-  for (const k in w.c) if (w.c[k][0] <= hoy) n++;
-  return n + Math.max(0, w.n - w.hoy[1]);
+  const w = wEstado(), r = wVencidas().length;
+  if (r > maxRepasos()) return maxRepasos();
+  return r + Math.max(0, Math.min(w.n - w.hoy[1], BANCO - Object.keys(w.c).length)) + (w.base ? Math.max(0, w.n - w.hoy[2]) : 0);
+}
+function wCuenta() {
+  const c = wEstado().c; let dom = 0, puntos = 0, tot = 0;
+  for (const k in c) { tot++; puntos += Math.min(c[k][1], DOMINADA); if (c[k][1] >= DOMINADA) dom++; }
+  return { dom, aprendiendo: tot - dom, avance: puntos / (BANCO * DOMINADA) };
 }
 
 function wCargar() {
   if (W.datos) return Promise.resolve(W.datos);
   if (!W.cargando) {
-    W.cargando = fetch('words.json').then((r) => { if (!r.ok) throw new Error('words'); return r.json(); })
-      .then((d) => { W.datos = d; W.enLecciones = new Set(LECCIONES.flatMap((l) => l.palabras.map((x) => x.toLowerCase()))); return d; })
+    W.cargando = fetch('words.json?v=2').then((r) => { if (!r.ok) throw new Error('words'); return r.json(); })
+      .then((d) => { W.datos = d; W.orden = d.map((_, i) => i).sort((a, b) => d[a][6] - d[b][6]); return d; })
       .catch((e) => { W.cargando = null; throw e; });
   }
   return W.cargando;
 }
-
-/* Palabras nuevas que tocan: desde el grupo elegido en adelante; con paquetes de tema activos, una de cada tres sale de ellos. */
-function wNuevas(cuantas) {
-  const w = wEstado(), base = [], tema = [];
-  for (let id = 0; id < W.datos.length && (base.length < cuantas || tema.length < cuantas); id++) {
-    if (w.c[id]) continue;
-    const g = W.datos[id][4];
-    if (RANGO[g]) { if (RANGO[g] >= w.desde) base.push(id); } else if (w.packs[g]) tema.push(id);
-  }
-  const out = [];
-  while (out.length < cuantas && (base.length || tema.length)) {
-    if (tema.length && (out.length % 3 === 2 || !base.length)) out.push(tema.shift()); else if (base.length) out.push(base.shift()); else break;
-  }
-  return out;
-}
-
-function wArmar() {
-  const w = wEstado(), hoy = HOY();
-  const repasos = Object.keys(w.c).map(Number).filter((id) => w.c[id][0] <= hoy && W.datos[id]).sort((a, b) => w.c[a][0] - w.c[b][0]).slice(0, 150);
-  const nuevas = wNuevas(Math.max(0, w.n - w.hoy[1]) + W.extra);
-  W.extra = 0;
-  W.cola = repasos.map((id) => ({ id })).concat(nuevas.map((id) => ({ id, nueva: true })));
-  W.total = W.cola.length; W.hechas = 0; W.nuevas = 0;
-}
-
-function wSonar(id, texto) {
+function wSonar(id) {
+  const texto = W.datos ? W.datos[id][0] : '';
   try {
     if (W.audio) W.audio.pause();
     const a = new Audio('audio/' + id + '.mp3'); W.audio = a;
     a.onerror = () => decir(texto);
-    a.play().catch(() => decir(texto));
+    a.play().catch((e) => { if (e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') decir(texto); });
   } catch (e) { decir(texto); }
 }
+const wCallar = () => { if (W.audio) W.audio.pause(); if (sinte) speechSynthesis.cancel(); };
 
-const wTope = (titulo, derecha) => `<div class="tope">
-    <button class="cerrar" id="salir" aria-label="Back to home">${I.x}</button>
-    ${titulo}${derecha || ''}
-  </div>`;
-
-function palabras() {
-  ses = null; vista = 'palabras';
-  app.innerHTML = wTope('<h1 class="titulo-chat">Words</h1>') + '<main class="cuerpo final"><p style="margin-top:30%">Loading your words…</p></main>';
-  app.querySelector('#salir').onclick = inicio;
-  wCargar().then(() => { if (vista !== 'palabras') return; wArmar(); wTarjeta(false); },
-    () => { if (vista !== 'palabras') return; app.querySelector('.cuerpo').innerHTML = '<div class="aviso">The words did not load. Check your internet and try again.</div>'; });
+/* Una lección terminada mete sus palabras en el repaso: ya se reconocieron, mañana toca oírlas. */
+function wDesdeLeccion(l) {
+  const c = wEstado().c;
+  for (const id of (LX[l.id] || [0, []])[1]) if (!c[id]) c[id] = [HOY() + 1, 1];
 }
 
-function wIntervalos(c) {
-  const facil = c[2] / 100;
-  return [0, c[1] === 0 ? 1 : Math.max(c[1] + 1, Math.round(c[1] * facil)), c[1] === 0 ? 4 : Math.max(c[1] + 2, Math.round(c[1] * facil * 1.3))];
-}
-const wDias = (n) => (n === 0 ? 'again today' : n === 1 ? '1 day' : n < 30 ? n + ' days' : n < 365 ? Math.round(n / 30) + ' mo' : Math.round(n / 365) + ' yr');
-
-function wTarjeta(vuelta) {
-  const item = W.cola[0];
-  if (!item) return wFin();
-  vista = 'palabras';
-  const w = wEstado(), d = W.datos[item.id], c = w.c[item.id] || [HOY(), 0, 250], ints = wIntervalos(c);
-  app.innerHTML = wTope(`<div class="barra"><i style="width:${Math.max(4, W.hechas / Math.max(1, W.total) * 100)}%;background:var(--verde)"></i></div>`, `<span class="dato" style="color:var(--tinta-suave)">${W.cola.length}</span>`) + `
-    <main class="cuerpo">
-      <span class="etiqueta">${GRUPOS[d[4]] || 'Word'} · ${item.nueva && !item.vista ? 'New word' : 'Review'}</span>
-      <div class="palabra"><button class="altavoz grande" id="oir" aria-label="Listen to the word">${I.voz}</button><b>${esc(d[0])}</b></div>
-      <div class="ejemplo">${hayVoz() ? `<button class="altavoz" id="oir-ej" aria-label="Listen to the example">${I.voz}</button>` : ''}<span>${esc(d[2])}</span></div>
-      ${vuelta ? `<div class="significado"><b>${esc(d[1])}</b><span>${esc(d[3])}</span></div>` : ''}
-    </main>
-    <footer class="pie">${vuelta
-      ? `<div class="notas">
-          <button class="boton peligro" data-k="0">Again<small>${wDias(ints[0])}</small></button>
-          <button class="boton verde" data-k="1">Good<small>${wDias(ints[1])}</small></button>
-          <button class="boton" data-k="2">Easy<small>${wDias(ints[2])}</small></button>
-        </div>`
-      : '<button class="boton" id="ver">Show meaning</button>'}</footer>`;
-  app.querySelector('#salir').onclick = () => { if (W.audio) W.audio.pause(); wCerrarDia(); inicio(); };
-  app.querySelector('#oir').onclick = () => wSonar(item.id, d[0]);
-  const ej = app.querySelector('#oir-ej'); if (ej) ej.onclick = () => decir(d[2]);
-  if (vuelta) app.querySelectorAll('.notas .boton').forEach((b) => b.onclick = () => wCalificar(+b.dataset.k));
-  else { app.querySelector('#ver').onclick = () => wTarjeta(true); wSonar(item.id, d[0]); app.querySelector('#ver').focus(); }
-}
-
-function wCalificar(k) {
-  const w = wEstado(), item = W.cola.shift(), hoy = HOY();
-  const c = w.c[item.id] || [hoy, 0, 250], ints = wIntervalos(c);
-  if (item.nueva && !item.vista) { item.vista = true; w.hoy[1]++; W.nuevas++; }
-  if (k === 0) {
-    w.c[item.id] = [hoy, 0, Math.max(130, c[2] - 20)];
-    W.cola.splice(Math.min(3, W.cola.length), 0, item); // vuelve a salir en un momento
-  } else {
-    w.c[item.id] = [hoy + ints[k], ints[k], k === 2 ? Math.min(300, c[2] + 15) : c[2]];
-    W.hechas++; est.xp += 1;
+const trozos = (s) => s.toLowerCase().split(/[\/,;()]/).map((x) => x.trim()).filter(Boolean);
+function wOtros(id, campo) {
+  const d = W.datos[id], mios = new Set(trozos(d[1])), out = [], vistos = new Set([d[campo].toLowerCase()]);
+  for (let i = 0; i < 300 && out.length < 3; i++) {
+    const p = Math.max(0, Math.min(BANCO - 1, d[6] + Math.floor(Math.random() * 240) - 120)), x = W.datos[W.orden[p]];
+    if (vistos.has(x[campo].toLowerCase()) || trozos(x[1]).some((y) => mios.has(y))) continue;
+    vistos.add(x[campo].toLowerCase()); out.push(x[campo]);
   }
+  return out;
+}
+/* Frase de ejemplo con la palabra tapada; si aparece con otra forma, no se muestra para no regalar la respuesta. */
+function wHueco(d) {
+  const p = d[2].toLowerCase().split(d[0].toLowerCase()); let i = 0;
+  return p.length < 2 ? '' : p.map((x) => { const y = d[2].slice(i, i + x.length); i += x.length + d[0].length; return y; }).join('_____');
+}
+const sinPuntos = (s) => s.replace(/[.,!?;:«»"“”]/g, '').replace(/\s+/g, ' ').trim();
+function wTipo(id, etapa) {
+  const tipo = ['leer', 'oir', 'escribir', 'usar', 'escribir'][etapa] || ['oir', 'usar', 'escribir'][(etapa - DOMINADA) % 3];
+  return tipo === 'usar' && sinPuntos(W.datos[id][2]).split(' ').length < 2 ? 'escribir' : tipo;
+}
+function wPregunta(id, tipo) {
+  const d = W.datos[id], base = { wid: id };
+  if (tipo === 'leer') return Object.assign(base, { t: 'elige', q: `What does «${d[0]}» mean?`, dice: d[0], ctx: d[2], ops: [d[1], ...wOtros(id, 1)], ok: d[1] });
+  if (tipo === 'oir') return Object.assign(base, { t: 'escucha', titulo: 'Listen. What does it mean?', en: d[0], ops: [d[1], ...wOtros(id, 1)], ok: d[1] });
+  if (tipo === 'usar') {
+    const en = sinPuntos(d[2]), mias = en.toLowerCase().split(' '), extra = [];
+    for (let i = 0; i < 60 && extra.length < 4; i++) {
+      const x = mezclar(sinPuntos(W.datos[W.orden[Math.max(0, Math.min(BANCO - 1, d[6] + Math.floor(Math.random() * 200) - 100))]][2]).split(' '))[0].toLowerCase();
+      if (x && !mias.includes(x) && !extra.includes(x)) extra.push(x);
+    }
+    return Object.assign(base, { t: 'ordena', titulo: `Use «${d[0]}» in a sentence`, es: d[3], en, extra });
+  }
+  const formas = d[0].split(' / ');
+  return Object.assign(base, { t: 'escribe', titulo: 'Write the word', es: d[1], ctx: wHueco(d), forma: formas[0].split(' ').map((x) => x[0] + ' _'.repeat(x.length - 1)).join('   '), resp: [d[0], ...formas] });
+}
+/* Anota el resultado: si pasa, sube de etapa y vuelve más tarde; si falla, baja y vuelve mañana. */
+function wAnotar(id, ok) {
+  const c = wEstado().c, e = c[id] ? c[id][1] : 0;
+  c[id] = ok ? [HOY() + PLAZOS[Math.min(e, PLAZOS.length - 1)], e + 1] : [HOY() + 1, e >= DOMINADA ? 3 : Math.max(0, e - 1)];
+  if (ok) est.xp += 1;
   guardar();
-  wTarjeta(false);
 }
 
-/* Cuenta para la racha y actualiza cuántas palabras del mazo (que no están en las lecciones) ya se aprendieron. */
-function wCerrarDia() {
-  const w = wEstado();
-  if (W.datos) { let n = 0; for (const k in w.c) if (w.c[k][1] > 0 && W.datos[k] && !W.enLecciones.has(W.datos[k][0].toLowerCase())) n++; w.x = n; }
-  if (W.hechas > 0 && est.ultimo !== dia(0)) { est.racha = est.ultimo === dia(1) ? est.racha + 1 : 1; est.ultimo = dia(0); }
-  guardar();
+function wCola(extra) {
+  const w = wEstado(), venc = wVencidas(), cola = [];
+  for (const id of venc.slice(0, maxRepasos())) cola.push(Object.assign(wPregunta(id, wTipo(id, w.c[id][1])), { al: (ok) => wAnotar(id, ok) }));
+  if (venc.length > maxRepasos()) return cola;
+  const cupo = Math.max(0, w.n - w.hoy[1]) + (extra || 0);
+  const nuevas = W.orden.filter((id) => !w.c[id] && W.datos[id][5] >= w.base).slice(0, cupo);
+  // Palabras de los niveles que se saltaron con la prueba de ubicación: se comprueban escribiéndolas, no se dan por sabidas.
+  const saltadas = w.base ? W.orden.filter((id) => !w.c[id] && W.datos[id][5] < w.base).slice(0, Math.max(0, w.n - w.hoy[2]) + (nuevas.length ? 0 : cupo)) : [];
+  for (const id of saltadas) cola.push(Object.assign(wPregunta(id, 'escribir'), { etiqueta: 'Quick check', al: (ok) => {
+    w.hoy[2]++; w.c[id] = ok ? [HOY() + 7, 3] : [HOY() + 1, 0]; if (ok) est.xp += 1; guardar(); } }));
+  for (let i = 0; i < nuevas.length; i += 5) {
+    const g = nuevas.slice(i, i + 5);
+    for (const id of g) cola.push({ t: 'carta', wid: id, d: W.datos[id] });
+    for (const id of mezclar(g)) cola.push(Object.assign(wPregunta(id, 'leer'), { al: (ok) => { w.hoy[1]++; wAnotar(id, ok); } }));
+  }
+  return cola;
 }
 
-function wFin() {
-  wCerrarDia();
-  const w = wEstado(), total = Object.keys(w.c).length, quedan = wNuevas(1).length > 0;
-  app.innerHTML = wTope('<h1 class="titulo-chat">Words</h1>') + `<main class="cuerpo final">
-      <img src="${OSO}" alt="Osito celebra" style="width:min(48%,190px)">
-      <h2>${W.hechas ? 'Done for today!' : 'Nothing to review now'}</h2>
-      <p>${W.hechas ? `You practiced ${W.hechas} ${W.hechas === 1 ? 'word' : 'words'}, ${W.nuevas} of them new.` : 'Come back tomorrow, or learn a few new words now.'}</p>
+function palabras(extra) {
+  ses = null; vista = 'palabras';
+  app.innerHTML = barraTitulo('Words') + '<main class="cuerpo final"><p style="margin-top:30%">Loading your words…</p></main>';
+  app.querySelector('#salir').onclick = volver;
+  wCargar().then(() => {
+    if (vista !== 'palabras') return;
+    const cola = wCola(extra);
+    if (!cola.length) { hecho('words'); return wFin(0, 0); }
+    practicar({ etiqueta: 'Words', cola, fin: (s) => { hecho('words'); wFin(s.preguntas, s.primeras); } });
+  }, () => { if (vista === 'palabras') app.querySelector('.cuerpo').innerHTML = '<div class="aviso">The words did not load. Check your internet and try again.</div>'; });
+}
+
+function wFin(n, bien) {
+  vista = 'palabras';
+  const c = wCuenta();
+  app.innerHTML = barraTitulo('Words') + `<main class="cuerpo final">
+      <img src="${OSO}" alt="" style="width:min(44%,170px)">
+      <h2>${n ? 'Words done!' : 'No words to review now'}</h2>
+      <p>${n ? `${bien} of ${n} right the first time.` : 'Come back tomorrow, or learn a few more now.'}</p>
       <div class="premios">
-        <div class="premio">Today<div>${W.hechas}</div></div>
-        <div class="premio">My words<div>${total}</div></div>
-        <div class="premio">Streak<div>${est.racha} ${est.racha === 1 ? 'day' : 'days'}</div></div>
+        <div class="premio">Learning<div>${c.aprendiendo}</div></div>
+        <div class="premio">Mastered<div>${c.dom}</div></div>
+        <div class="premio">Total<div>${BANCO}</div></div>
       </div>
     </main>
-    <footer class="pie">
-      <button class="boton" id="listo">Back to home</button>
-      ${quedan ? '<button class="boton claro" id="mas" style="margin-top:12px">Learn 5 more words</button>' : ''}
-      <button class="enlace" id="ajustes" style="margin-top:8px">Words settings</button>
-    </footer>`;
-  app.querySelector('#salir').onclick = inicio;
-  app.querySelector('#listo').onclick = inicio;
-  app.querySelector('#ajustes').onclick = wAjustes;
-  const mas = app.querySelector('#mas'); if (mas) mas.onclick = () => { W.extra = 5; wArmar(); wTarjeta(false); };
+    <footer class="pie"><button class="boton" id="listo">Continue</button><button class="enlace" id="mas" style="margin-top:8px">Learn 5 more words</button></footer>`;
+  app.querySelector('#salir').onclick = volver;
+  app.querySelector('#listo').onclick = volver;
+  app.querySelector('#mas').onclick = () => palabras(5);
 }
 
-function wAjustes() {
+/* Mi avance: palabras dominadas por nivel y palabras nuevas por día. */
+function wAvance() {
   vista = 'palabras';
-  const w = wEstado();
-  const ficha = (activo, attrs, texto) => `<button class="tema ${activo ? 'activo' : ''}" ${attrs}>${texto}</button>`;
-  app.innerHTML = wTope('<h1 class="titulo-chat">Words settings</h1>') + `<main class="cuerpo">
-      <section class="ajuste"><h3>New words per day</h3>
-        <div class="fichas-ajuste">${POR_DIA.map((n) => ficha(w.n === n, `data-n="${n}"`, n)).join('')}</div></section>
-      <section class="ajuste"><h3>Start from</h3>
-        <div class="fichas-ajuste">${[[1, 'Basic'], [2, 'Intermediate'], [3, 'Advanced']].map((x) => ficha(w.desde === x[0], `data-desde="${x[0]}"`, x[1])).join('')}</div></section>
-      <section class="ajuste"><h3>Topic packs</h3>
-        <div class="fichas-ajuste">${PAQUETES.map((p) => ficha(!!w.packs[p], `data-pack="${p}"`, GRUPOS[p])).join('')}</div></section>
-    </main>
-    <footer class="pie"><button class="boton" id="listo">Save</button></footer>`;
-  app.querySelector('#salir').onclick = inicio;
-  app.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { w.n = +b.dataset.n; guardar(); wAjustes(); });
-  app.querySelectorAll('[data-desde]').forEach((b) => b.onclick = () => { w.desde = +b.dataset.desde; guardar(); wAjustes(); });
-  app.querySelectorAll('[data-pack]').forEach((b) => b.onclick = () => { w.packs[b.dataset.pack] = !w.packs[b.dataset.pack]; guardar(); wAjustes(); });
-  app.querySelector('#listo').onclick = () => { guardar(); palabras(); };
+  app.innerHTML = barraTitulo('My progress') + '<main class="cuerpo"><p>Loading…</p></main>';
+  app.querySelector('#salir').onclick = volver;
+  wCargar().then(() => {
+    if (vista !== 'palabras') return;
+    const w = wEstado(), dom = {}, apr = {};
+    for (const k in w.c) { const n = UNIDADES[W.datos[k][5]].nivel; if (w.c[k][1] >= DOMINADA) dom[n] = (dom[n] || 0) + 1; else apr[n] = (apr[n] || 0) + 1; }
+    const actual = Object.keys(CUPOS).indexOf(UNIDADES[unidadActual()].nivel), g = gCuenta();
+    app.querySelector('.cuerpo').innerHTML = `
+      ${Object.keys(CUPOS).map((n, i) => i > actual ? `<div class="avance cerrado"><b>${n}</b><span>${I.candado}</span></div>`
+        : `<div class="avance"><b>${n}</b><div><div class="barra"><i class="apr" style="width:${((dom[n] || 0) + (apr[n] || 0)) / CUPOS[n] * 100}%"></i><i class="dom" style="width:${(dom[n] || 0) / CUPOS[n] * 100}%"></i></div><small>${dom[n] || 0} mastered · ${apr[n] || 0} learning · ${CUPOS[n]} words</small></div></div>`).join('')}
+      <div class="avance"><b>Gr.</b><div><div class="barra"><i class="apr" style="width:${g.vistos / g.total * 100}%"></i><i class="dom" style="width:${g.firmes / g.total * 100}%"></i></div><small>${g.firmes} strong · ${g.vistos - g.firmes} learning · ${g.total} grammar topics</small></div></div>
+      <section class="ajuste"><h3>New words per day</h3><div class="temas">${POR_DIA.map((n) => `<button class="tema ${w.n === n ? 'activo' : ''}" data-n="${n}">${n}</button>`).join('')}</div></section>`;
+    app.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { w.n = +b.dataset.n; guardar(); wAvance(); });
+  }, () => { if (vista === 'palabras') app.querySelector('.cuerpo').innerHTML = '<div class="aviso">The words did not load. Check your internet and try again.</div>'; });
 }
