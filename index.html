@@ -292,10 +292,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=3"></script>
-<script src="escenas.js?v=3"></script>
-<script src="words.js?v=3"></script>
-<script src="hoy.js?v=3"></script>
+<script src="gramatica.js?v=4"></script>
+<script src="escenas.js?v=4"></script>
+<script src="words.js?v=4"></script>
+<script src="hoy.js?v=4"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1732,7 +1732,8 @@ function nuevoChat(k) { const t = TEMAS[k]; chat = { k, msgs: [{ de: 'oso', en: 
 
 /* Problemas del micrófono: siempre se explican en pantalla, con la ayuda en español. El botón nunca desaparece. */
 const AVISOS_MIC = {
-  bloqueado: ['The microphone is blocked. Allow it and tap the microphone again.', 'El navegador tiene bloqueado el micrófono. 1) Toca el ícono a la izquierda de la dirección web. 2) Entra en Permisos y activa Micrófono. 3) Vuelve a tocar el botón rosado. Si no aparece ahí: Ajustes del teléfono, Aplicaciones, Chrome, Permisos, Micrófono, Permitir.'],
+  bloqueado: ['Chrome is blocking the microphone on this page.', 'Chrome guardó un bloqueo solo para esta página. 1) Toca el ícono a la izquierda de la dirección web. 2) Entra en Permisos, Micrófono, y elige Permitir. Si no sale: tres puntos de Chrome, Configuración, Configuración de sitios, Micrófono, Bloqueados, jajque.github.io, Permitir. Revisa también: Ajustes del teléfono, Aplicaciones, Chrome, Permisos, Micrófono.'],
+  espera: ['Chrome is waiting for your answer. Look for a microphone message or icon near the web address and choose Allow.', 'Chrome está esperando tu respuesta. Busca un aviso o un ícono de micrófono junto a la dirección web, arriba o abajo de la pantalla, y elige Permitir.'],
   preguntar: ['I need your microphone. Tap it again and choose Allow.', 'Toca otra vez el micrófono y, cuando el teléfono pregunte, elige Permitir.'],
   ocupado: ['Another app is using the microphone. Close it and try again.', 'Otra aplicación está usando el micrófono (una llamada o una grabadora). Ciérrala e intenta otra vez.'],
   sin_microfono: ['I cannot find a microphone.', 'No encuentro un micrófono en este equipo. Si usas audífonos, desconéctalos e intenta otra vez.'],
@@ -1747,16 +1748,34 @@ async function fallaMic(codigo, detalle) {
     try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'prompt') codigo = 'preguntar'; } catch (e) {}
   }
   const a = AVISOS_MIC[codigo] || AVISOS_MIC.otro;
-  c.aviso = { en: a[0], es: a[1] + (detalle ? ` (${detalle})` : '') };
+  c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v4'].filter(Boolean).join(' · ')}]` };
   if (chat === c && vista === 'hablar') hablar();
+}
+/* Permiso del micrófono en esta página: '' (no se sabe), 'prompt' (va a preguntar), 'granted' o 'denied'.
+   Se mira al entrar en Talk, para avisar antes de que la persona toque el botón. */
+let permisoMic = '', mirando = false;
+function mirarPermiso() {
+  if (mirando) return; mirando = true;
+  const pintar = () => {
+    if (!chat || vista !== 'hablar' || oyendo || chat.ocupado) return;
+    if (permisoMic === 'denied') fallaMic('bloqueado'); else { chat.aviso = null; hablar(); }
+  };
+  try {
+    navigator.permissions.query({ name: 'microphone' }).then((q) => {
+      permisoMic = q.state; q.onchange = () => { permisoMic = q.state; pintar(); };
+      if (permisoMic !== 'granted') pintar();
+    }).catch(() => {});
+  } catch (e) {}
 }
 function abrirMic() {
   const c = chat;
   if (c.ocupado || oyendo) return;
   if (c.aviso || c.error) { c.aviso = null; c.error = ''; c.pendiente = null; hablar(); }
   if (!DICT) return fallaMic('navegador');
+  if (DICT.esperando()) return fallaMic('espera');
   const t = app.querySelector('#texto'); if (t) t.placeholder = 'Allow the microphone…';
   DICT.start().catch((e) => fallaMic(e && e.code, e && e.detalle));
+  setTimeout(() => { if (chat === c && vista === 'hablar' && DICT.esperando()) fallaMic('espera'); }, 5000);
 }
 
 function hablar() {
@@ -1776,6 +1795,7 @@ function hablar() {
           : `<div class="msj oso">${hayVoz() ? `<button class="altavoz" data-say="${esc(m.en)}" aria-label="Escuchar a Osito">${I.voz}</button>` : ''}<div>${esc(m.en)}${m.es ? `<small hidden>${esc(m.es)}</small><button class="enlace ver-trad">Translate</button>` : ''}</div></div>`).join('')}
         ${c.ocupado ? '<div class="msj oso"><div>Osito is thinking…</div></div>' : ''}
         ${c.error ? `<div class="aviso">${esc(c.error)}${c.pendiente ? '<button class="boton chico" id="reenviar">Send again</button>' : ''}</div>` : ''}
+        ${permisoMic === 'prompt' && !c.aviso && !oyendo && IA ? `<div class="aviso">To talk with Osito, turn on the microphone and choose <b>Allow</b>.<button class="boton" id="activar">${I.mic} Turn on microphone</button></div>` : ''}
         ${c.aviso ? `<div class="aviso" role="alert">${esc(c.aviso.en)}<button class="enlace" id="ayuda">Help in Spanish</button><p hidden>${esc(c.aviso.es)}</p></div>` : ''}
       </div>
     </main>
@@ -1796,6 +1816,8 @@ function hablar() {
   const osos = c.msgs.filter((m) => m.de === 'oso');
   app.querySelectorAll('.msj.oso [data-say]').forEach((b, i) => b.onclick = () => sonar(osos[i] && osos[i].audio, b.dataset.say));
   const mic = app.querySelector('#mic');
+  const activar = app.querySelector('#activar'); if (activar) activar.onclick = abrirMic;
+  mirarPermiso();
   if (mic) mic.onclick = () => (oyendo ? DICT.stop() : abrirMic());
   const ayuda = app.querySelector('#ayuda'), otra = app.querySelector('#reenviar');
   if (ayuda) ayuda.onclick = () => { ayuda.nextElementSibling.hidden = false; ayuda.hidden = true; hilo.scrollTop = hilo.scrollHeight; };
@@ -1863,6 +1885,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
   };
   const parar = () => { if (grab && grab.state !== 'inactive') grab.stop(); };
   DICT = {
+    esperando: () => !!pidiendo,
     start: async () => {
       if (grab || pidiendo) return;
       wCallar();
@@ -1890,7 +1913,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
         if (data) mandar({ mime, data }); else fallaMic('otro');
       };
       try { r.start(); } catch (e) { grab = null; soltar(); throw { code: 'otro', detalle: e && e.name }; }
-      oyendo = true; pintarMic();
+      oyendo = true; permisoMic = 'granted'; if (chat.aviso) { chat.aviso = null; hablar(); } else pintarMic();
       // Corta solo: 1,8 s de silencio después de hablar, 10 s si nadie habla, 30 s como máximo. Tocar el botón rojo siempre envía.
       const t0 = Date.now(); let ultimaVoz = 0, piso = 0.02, medidor = null;
       try {
