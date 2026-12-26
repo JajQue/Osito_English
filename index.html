@@ -211,7 +211,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .dibujo img { width: clamp(62px, 14vh, 104px); height: auto; }
 .dibujo.chico { flex-direction: column; gap: 2px; padding: 6px; margin: 0 0 26px; flex: none; border-radius: 16px; } .dibujo.chico img { width: 38px; }
 .traduce { margin: 4px 0 0; color: var(--tinta-suave); font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
-.carta .palabra { margin: 0 0 14px; } .carta .ejemplo > div { min-width: 0; }
+.carta .dibujo { margin: 14px 0 0; } .carta .palabra { margin: 0 0 14px; } .carta .ejemplo > div { min-width: 0; }
 .resultado { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
 .resultado div { min-width: 0; } .resultado small { display: block; font-weight: 700; color: var(--tinta-suave); }
 .resultado b { display: block; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; } .resultado span { color: var(--tinta-suave); font-weight: 700; overflow-wrap: anywhere; }
@@ -295,10 +295,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=5"></script>
-<script src="escenas.js?v=5"></script>
-<script src="words.js?v=5"></script>
-<script src="hoy.js?v=5"></script>
+<script src="gramatica.js?v=6"></script>
+<script src="escenas.js?v=6"></script>
+<script src="words.js?v=6"></script>
+<script src="hoy.js?v=6"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1280,6 +1280,20 @@ const dia = (d) => { const f = new Date(Date.now() - d * 864e5); return f.getFul
 const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461,483]],"mi-dia":[3,[190,35,44,40,29,8,250]],"repaso":[0,[]],"abecedario":[0,[509,232,229,245,63,904]],"sonidos-nuevos":[1,[2260,25,759,805,657,878]],"numeros":[2,[2482,205,273,500,580,768,313]],"colores":[1,[425,341,794,258,173,3062,618,166]],"repaso-sonidos":[0,[]],"orden":[1,[151,3723,704,183,147,548,745]],"decir-no":[0,[18,12,141,1201,1847,1234,2327,1363]],"mas-acciones":[2,[21,28,27,39,419,24,1811]],"unir-ideas":[2,[4,97,14,101,109,52,74]],"repaso-frases":[0,[]],"a-an":[1,[423,2475,201,281,123,429,1524,155]],"the":[0,[0,7,152,865,325,130,51,3037,6]],"plural":[1,[218,217,45,47,49,42,724,174]],"cerca-lejos":[2,[184,102,46,930,568,308,53]],"repaso-articulos":[0,[]],"como-es":[1,[66,61,70,518,252,452,56,376]],"como-estas":[1,[1825,2098,288,2080,404,297,1863,164]],"como-lo-haces":[0,[268,282,182,121,187,219,69,139,213]],"mucho-poco":[2,[117,94,104,112,60,75,1723]],"repaso-describir":[0,[]],"it-we-they":[2,[10,226,194,193,449,737,1016]],"de-quien":[6,[1752,539,579]],"me-him-us":[4,[125,36,34,33,305]],"alguien-nadie":[2,[587,851,1826,198,334,852,640]],"repaso-pronombres":[0,[]],"la-s":[6,[454,874,344]],"rutina":[1,[3145,582,502,177,275,144,2011,2395]],"doesnt":[1,[487,357,261,496,31,170,143,283]],"ahora-mismo":[9,[]],"repaso-presente":[0,[]],"preguntas-be":[2,[93,2777,230,62,781,2811,77]],"preguntas-do":[8,[2643]],"respuestas":[2,[83,3,11,2,19,79,111]],"conocer":[2,[1446,41,553,2047,191,364,311]],"repaso-preguntas":[0,[]],"was-were":[3,[2896,55,346,474,641,765]],"pasado-ed":[9,[]],"irregulares":[7,[128,176]],"did":[1,[241,32,856,793,552,360,225,37]],"repaso-pasado":[0,[]],"can-could":[3,[85,659,385,140,291,3831]],"must":[1,[88,380,158,2341,619,119,2311,1487]],"should":[1,[87,642,335,2766,1865,422,3057,234]],"permiso":[3,[135,86,215,1509,792,679]],"repaso-modales":[0,[]],"lugar":[3,[13,118,350,96,338,503]],"tiempo":[3,[3008,1545,257,1878,757,2555]],"movimiento":[2,[80,92,249,91,272,2939,99]],"antes-despues":[0,[95,82,251,189,116,221,209,1142,2810]],"repaso-lugar-tiempo":[0,[]],"mas-que":[6,[1896,2849,2974]],"more-than":[0,[847,242,71,2329,881,3076,978,345,558]],"el-mas":[1,[254,2999,253,2930,108,2060,50,333]],"igual-que":[1,[16,65,741,211,214,535,185,390]],"repaso-comparar":[0,[]],"en-orden":[0,[105,103,98,54,68,854,178,2988,127]],"if":[3,[3089,421,469,910,340,264]],"aunque":[1,[2168,122,255,864,89,363,596,207]],"opinion":[2,[412,1603,277,1779,445,361,438]],"repaso-conectores":[0,[]],"will":[3,[84,645,3411,490,1823,398]],"going-to":[2,[289,584,1782,2252,3488,435,2925]],"fechas-futuras":[2,[1689,491,441,1393,725,2672,1922]],"predicciones":[0,[1074,585,1920,772,505,2901,246,203,755]],"repaso-futuro":[0,[]],"is-made":[4,[394,443,168,180,2169]],"was-built":[6,[1601,2207,331]],"by":[0,[78,465,498,1431,586,559,764,1862,304]],"noticias":[8,[2051]],"repaso-pasiva":[0,[]],"siempre-verdad":[0,[374,1713,2903,1622,613,142,581,2663,196]],"si-puede-pasar":[0,[210,2344,820,276,2828,1750,2703,424,687]],"imaginar":[1,[652,564,2091,343,756,843,466,299]],"a-menos-que":[3,[3275,479,661,1724,3439,508]],"repaso-condicionales":[0,[]],"deducir":[1,[298,1454,171,1238,1522,2159,1284,1215]],"tuve-que":[3,[2910,2314,3400,513,2293,489]],"sugerir":[3,[601,1795,804,1141,1876,726]],"ser-capaz":[1,[76,869,2874,723,634,861,857,1877]],"repaso-modales-b":[0,[]],"phrasal-casa":[2,[3209,3206,3205,3181,3198,3191,3177]],"phrasal-movimiento":[5,[3118,3152,3141,3184]],"phrasal-personas":[2,[3166,3165,3137,3149,3151,3138,3155]],"phrasal-trabajo":[0,[3135,3214,3109,3180,3213,3186,3124,3187,3112]],"repaso-phrasal":[0,[]],"say-tell":[1,[20,239,1912,1686,1646,527,2842,1098]],"preguntas-contadas":[0,[583,703,485,783,595,1195,974,2099,946]],"ordenes-contadas":[1,[244,3431,3021,1794,693,889,2966,729]],"tiempo-contado":[6,[1184,1203,3082]],"repaso-indirecto":[0,[]],"have-done":[3,[237,107,371,159,2389,743]],"for-since":[4,[2589,1219,259,2277,541]],"had-done":[6,[1965,290,3040]],"will-have":[6,[655,1411,1303]],"repaso-perfectos":[0,[]],"habria":[5,[2895,1531,1376,2032]],"ojala":[3,[426,977,1850,2217,1977,3004]],"mezclados":[4,[2773,1297,2491,876,1895]],"formales":[5,[784,1290,2122,1882]],"repaso-condicionales-b2":[0,[]],"pasiva-modales":[3,[2228,1483,235,1706,1020,2251]],"mandar-a-hacer":[1,[2513,3893,3453,2426,3300,2065,1099,377]],"se-dice":[6,[1304,323,790]],"get-pasiva":[7,[2384,3084]],"repaso-pasiva-b2":[0,[]],"modismos-diarios":[8,[3248]],"sentimientos":[2,[2772,905,2307,983,2501,1108,1818]],"van-juntas":[9,[]],"formar-palabras":[3,[1682,1950,2480,2044,2771,1257]],"repaso-modismos":[0,[]],"contraste":[2,[3081,3268,3091,3086,3274,3264,3090]],"causa-resultado":[4,[3088,3257,3259,644,3083]],"sumar-ordenar":[4,[3261,3085,3262,3258,3263]],"proposito":[7,[3266,3265]],"repaso-conectores-b2":[0,[]],"inversion":[5,[2872,1592,58,929]],"resaltar":[6,[975,169,1913]],"enfasis":[5,[1827,862,3060,2118]],"acortar":[7,[224,3278]],"repaso-estructuras":[0,[]],"modismos-trabajo":[7,[3222,3223]],"modismos-gente":[8,[3239]],"modismos-tiempo":[8,[3219]],"frases-naturales":[9,[]],"repaso-expresiones":[0,[]],"formal":[5,[1281,2027,2001,1790]],"suavizar":[8,[1599]],"no-repetir":[6,[3269,3280,3270]],"escribir":[2,[475,2336,2042,899,3023,1103,599]],"repaso-estilo":[0,[]],"solia":[6,[3000,1951,3365]],"pasado-o-perfecto":[9,[]],"iba-a":[7,[2744,1830]],"estados":[0,[2852,59,327,3006,1380,1591,922,1708,395]],"repaso-matices":[0,[]],"conceder":[6,[3255,3271,3254]],"limites":[9,[]],"resumir":[7,[3283,3087]],"opinar":[7,[1793,1379]],"repaso-cohesion":[0,[]]};
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
+/* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
+const VERSION = '6';
+let nuevaVersion = '';
+function actualizar() {
+  if (!nuevaVersion || !['inicio', 'hoy', 'entrar'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
+  location.replace(location.pathname + '?v=' + nuevaVersion);
+}
+function mirarVersion() {
+  fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
+    t = t.trim(); if (/^\d+$/.test(t) && +t > +VERSION) { nuevaVersion = t; actualizar(); }
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarVersion(); });
+setTimeout(mirarVersion, 1500);
 let sonando = null; // audio de Osito que se está oyendo
 let IA = null, DICT = null, vista = 'entrar', oyendo = false;
 const sinte = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -1352,7 +1366,7 @@ const abierta = (u) => !!u && !!u.lecciones && LECCIONES.indexOf(u.lecciones[0])
 
 function inicio() {
   if (!est.diagVisto && !est.xp && !Object.keys(est.hechas).length) return bienvenida();
-  ses = null; vista = 'inicio'; desdeHoy = false;
+  ses = null; vista = 'inicio'; actualizar(); desdeHoy = false;
   const c = wCuenta(), sig = pendiente();
   if (verU === null) {
     verU = UNIDADES.findIndex((u) => u.lecciones && u.lecciones.includes(LECCIONES[sig]));
@@ -1509,9 +1523,9 @@ function paso() {
   let centro = '';
   const ver = p.t === 'tip' || p.t === 'carta'; // pantallas para mirar, sin respuesta
   if (p.t === 'carta') {
-    centro = `<div class="carta">${escena(p.wid)}
+    centro = `<div class="carta">
       <div class="palabra"><button class="altavoz grande" data-say="${esc(p.d[0])}" aria-label="Listen to the word">${I.voz}</button><div><b>${esc(p.d[0])}</b><p class="traduce">${esc(p.d[1])}</p></div></div>
-      <div class="ejemplo">${hayVoz() ? `<button class="altavoz" data-say="${esc(p.d[2])}" aria-label="Listen to the example">${I.voz}</button>` : ''}<div>${esc(p.d[2])}<p class="traduce">${esc(p.d[3])}</p></div></div></div>`;
+      <div class="ejemplo">${hayVoz() ? `<button class="altavoz" data-say="${esc(p.d[2])}" aria-label="Listen to the example">${I.voz}</button>` : ''}<div>${esc(p.d[2])}<p class="traduce">${esc(p.d[3])}</p></div></div>${escena(p.wid)}</div>`;
   } else if (p.t === 'tip') {
     centro = `<span class="etiqueta">New rule</span><h2 class="pregunta">${esc(tr(s.l.nombre))}</h2>
       <div class="tip"><button class="enlace ayuda" id="ayuda">Help in Spanish</button><p id="explica" hidden>${esc(p.cuerpo)}</p><div class="tabla">${p.ej.map((e) =>
@@ -1751,7 +1765,7 @@ async function fallaMic(codigo, detalle) {
     try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'prompt') codigo = 'preguntar'; } catch (e) {}
   }
   const a = AVISOS_MIC[codigo] || AVISOS_MIC.otro;
-  c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v5'].filter(Boolean).join(' · ')}]` };
+  c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v' + VERSION].filter(Boolean).join(' · ')}]` };
   if (chat === c && vista === 'hablar') hablar();
 }
 /* Permiso del micrófono en esta página: '' (no se sabe), 'prompt' (va a preguntar), 'granted' o 'denied'.
