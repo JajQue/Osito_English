@@ -65,4 +65,7 @@ const ESCENAS = {
 591:'262e-fe0f 1f54a-fe0f',592:'1f940 1f4a7 1f6ab',593:'1f90f 1f44c',594:'1f607 26a0-fe0f',597:'270d-fe0f 1f4d5',598:'1f331 1f932',781:'1f449 274c',2777:'1f60a 2753',
 2643:'1f5e3-fe0f 261d-fe0f',2811:'1f44c 1f60a',1446:'1f3e0 1f917',2047:'1f3e0 1f4ee 2753'
 };
-const escena = (id, clase) => ESCENAS[id] ? `<div class="dibujo ${clase || ''}" aria-hidden="true">${ESCENAS[id].split(' ').map((f) => `<img src="emoji/${f}.webp" alt="">`).join('')}</div>` : '';
+/* Palabras que ya tienen ilustración propia (escenas/N.webp); las demás usan los emojis de arriba. */
+const ILUSTRADAS = new Set([2,3,11,19,41,62,77,79,83,93,111,191,230,311,364,540,542,543,544,545,546,547,549,550,551,553,554,555,556,557,560,561,562,563,565,566,567,569,570,571,572,573,574,575,576,577,578,588,589,590,591,592,593,594,597,598,781,1446,1668,2047,2643,2777,2811]);
+const escena = (id, clase) => ILUSTRADAS.has(id) ? `<div class="dibujo foto ${clase || ''}" aria-hidden="true"><img src="escenas/${id}.webp" alt=""></div>`
+  : ESCENAS[id] ? `<div class="dibujo ${clase || ''}" aria-hidden="true">${ESCENAS[id].split(' ').map((f) => `<img src="emoji/${f}.webp" alt="">`).join('')}</div>` : '';

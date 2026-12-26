@@ -210,6 +210,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .dibujo { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 10px; border-radius: 20px; background: var(--hielo); margin: 4px 0 14px; }
 .dibujo img { width: clamp(62px, 14vh, 104px); height: auto; }
 .dibujo.chico { flex-direction: column; gap: 2px; padding: 6px; margin: 0 0 26px; flex: none; border-radius: 16px; } .dibujo.chico img { width: 38px; }
+.dibujo.foto { padding: 0; background: none; } .dibujo.foto img { width: min(100%, 40vh); aspect-ratio: 1; border-radius: 22px; }
+.dibujo.foto.chico img { width: 88px; border-radius: 16px; } .dibujo.foto.chico { padding: 0; }
 .traduce { margin: 4px 0 0; color: var(--tinta-suave); font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
 .carta .dibujo { margin: 14px 0 0; } .carta .palabra { margin: 0 0 14px; } .carta .ejemplo > div { min-width: 0; }
 .resultado { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
@@ -256,6 +258,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .inicio .enlace { margin: 0 auto; padding: 2px 8px; font-size: .82rem; }
 @media (max-height: 700px) { .escena { margin-bottom: 8px; } .escena > img { width: 72px; } .burbuja { margin-bottom: 12px; } .dibujo.chico { margin-bottom: 12px; } .altavoz.grande { width: 60px; height: 60px; } .pregunta { margin: 4px 0 10px; }
   .opcion { min-height: 48px; padding: 10px 14px; } .cuerpo { padding-top: 8px; padding-bottom: 12px; } .renglon { min-height: 56px; margin-bottom: 12px; } }
+@media (max-height: 640px) { .dibujo.foto:not(.chico) img { width: 34vh; } }
 @media (max-height: 640px) { .inicio .saludo img { display: none; } .inicio .saludo { padding: 8px 14px; } }
 
 .enlace.ayuda { margin: 0 0 10px; padding: 0; font-size: .9rem; }
@@ -295,10 +298,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=6"></script>
-<script src="escenas.js?v=6"></script>
-<script src="words.js?v=6"></script>
-<script src="hoy.js?v=6"></script>
+<script src="gramatica.js?v=7"></script>
+<script src="escenas.js?v=7"></script>
+<script src="words.js?v=7"></script>
+<script src="hoy.js?v=7"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1281,7 +1284,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '6';
+const VERSION = '7';
 let nuevaVersion = '';
 function actualizar() {
   if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
