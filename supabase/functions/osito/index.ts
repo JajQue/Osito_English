@@ -9,7 +9,7 @@ const CORS = {
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
-const LIMITE_DIARIO = 60 // turnos de conversación por persona y día, para cuidar el cupo gratis
+const LIMITE_DIARIO = 100 // turnos de conversación y oraciones leídas en voz alta, por persona y día, para cuidar el cupo gratis
 const AUDIO_MAX = 2_000_000 // caracteres en base64 (unos 30 segundos de voz)
 // Cuántas veces habla la persona antes de la despedida final. Debe coincidir con VUELTAS en dialogos.js.
 const VUELTAS: Record<string, number> = { A1: 4, A2: 5, B1: 6, B2: 7, C1: 8 }
@@ -82,6 +82,11 @@ const GRAMATICA: [string, string][] = [
   ['C1', 'advanced connectors and text cohesion'],
 ]
 
+const PEDIDO_LEER = `Transcribe the attached audio. The speaker is a Spanish speaker, child or adult, who is learning English and reads one short sentence aloud.
+Write exactly the words you hear, in order. Do not correct grammar, do not complete missing words and do not guess what the sentence should have been. If the speaker stops early, stop there. If a word sounds like a different English word, write the word it sounds like.
+People in these stories may be called Osito, Ana, Max, Luna, Leo or Mia; use those spellings only if you really hear those names.
+Return ONLY a JSON object: {"en": "<what you heard>"}. If there is no speech at all, return {"en": "[silence]"}.`
+
 const json = (cuerpo: unknown, status = 200) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
@@ -149,7 +154,7 @@ const manejar = withSupabase({ auth: 'user' }, async (req, ctx) => {
   const { data: permitido } = await ctx.supabaseAdmin.from('permitidos').select('email').eq('email', email).maybeSingle()
   if (!permitido) return json({ error: 'no_permitido' }, 403)
 
-  let cuerpo: { decir?: string; escena?: string; unidad?: number; audio?: { mime?: string; data?: string }; mensajes?: { de: string; t: string }[] }
+  let cuerpo: { decir?: string; leer?: boolean; escena?: string; unidad?: number; audio?: { mime?: string; data?: string }; mensajes?: { de: string; t: string }[] }
   try { cuerpo = await req.json() } catch { return json({ error: 'formato' }, 400) }
 
   // Solo la voz: la app muestra primero el texto y pide el audio aparte. Si falla o no hay cupo, usa la voz del teléfono.
@@ -171,6 +176,7 @@ const manejar = withSupabase({ auth: 'user' }, async (req, ctx) => {
   const mensajes = Array.isArray(cuerpo.mensajes) ? cuerpo.mensajes.slice(-20) : []
   const audio = cuerpo.audio && typeof cuerpo.audio.data === 'string' && cuerpo.audio.data ? cuerpo.audio : null
   if (audio && (audio.data!.length > AUDIO_MAX || !MIMES.includes(String(audio.mime)))) return json({ error: 'audio' }, 400)
+  if (cuerpo.leer && !audio) return json({ error: 'audio' }, 400)
   if (!audio && (!mensajes.length || mensajes[mensajes.length - 1].de !== 'yo')) return json({ error: 'formato' }, 400)
   const escena = Object.hasOwn(ESCENAS, String(cuerpo.escena)) ? String(cuerpo.escena) : 'a1-vecino'
   const [papel, pasos] = ESCENAS[escena]
@@ -185,6 +191,17 @@ const manejar = withSupabase({ auth: 'user' }, async (req, ctx) => {
 
   const clave = Deno.env.get('GEMINI_API_KEY')
   if (!clave) return json({ error: 'falta_clave' }, 503)
+
+  // Stories: la persona lee una oración en voz alta. Gemini solo escribe lo que oyó y no recibe la oración esperada,
+  // para que no "oiga" lo que debía decir. La app compara palabra por palabra.
+  if (cuerpo.leer) {
+    const { salida, estados } = await responder(clave, { contents: [{ role: 'user', parts: [{ text: PEDIDO_LEER }, { inlineData: { mimeType: audio!.mime, data: audio!.data } }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0 } })
+    if (!salida) return estados.every((e) => e === 429) ? json({ error: 'descanso' }, 429) : json({ error: 'ia' }, 502)
+    await ctx.supabaseAdmin.from('uso_ia').upsert({ usuario_id: uid, dia, mensajes: usados + 1 })
+    const dijo = String(salida.en)
+    return /^\W*silence\W*$/i.test(dijo) ? json({ error: 'audio' }, 422) : json({ dijo, quedan: LIMITE_DIARIO - usados - 1 })
+  }
 
   const historial = mensajes.map((m) => (m.de === 'yo' ? 'Alumno: ' : 'Osito: ') + String(m.t ?? '').slice(0, 300)).join('\n')
   const LARGO: Record<string, string> = {
