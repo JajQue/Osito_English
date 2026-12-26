@@ -277,6 +277,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .msj { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-weight: 700; overflow-wrap: anywhere; }
 .msj.oso { align-self: flex-start; background: var(--hielo); border-bottom-left-radius: 6px; display: flex; gap: 10px; align-items: flex-start; }
 .msj.yo { align-self: flex-end; background: var(--cielo); color: var(--nieve); border-bottom-right-radius: 6px; }
+.msj.yo.borroso { background: var(--gris); color: #63707a; }
 .msj small { display: block; font-weight: 500; color: var(--tinta-suave); margin-top: 2px; font-size: .9rem; }
 .consejo { align-self: flex-end; max-width: 86%; background: #fff4d6; border-radius: 14px; padding: 8px 12px; font-size: .92rem; }
 .consejo b { color: var(--oro-osc); }
@@ -300,11 +301,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=9"></script>
-<script src="escenas.js?v=9"></script>
-<script src="words.js?v=9"></script>
-<script src="hoy.js?v=9"></script>
-<script src="dialogos.js?v=9"></script>
+<script src="gramatica.js?v=10"></script>
+<script src="escenas.js?v=10"></script>
+<script src="words.js?v=10"></script>
+<script src="hoy.js?v=10"></script>
+<script src="dialogos.js?v=10"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1287,7 +1288,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '9';
+const VERSION = '10';
 let nuevaVersion = '';
 function actualizar() {
   if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
@@ -1804,13 +1805,13 @@ function hablar() {
   app.innerHTML = `
     <div class="tope">
       <button class="cerrar" id="salir" aria-label="Volver al inicio">${I.x}</button>
-      <div class="barra"><i style="width:${c.fin ? 100 : Math.max(4, c.msgs.filter((m) => m.de === 'yo').length / vueltas * 100)}%"></i></div>
+      <div class="barra"><i style="width:${c.fin ? 100 : Math.max(4, c.msgs.filter((m) => m.de === 'yo' && !m.no).length / vueltas * 100)}%"></i></div>
     </div>
     <main class="cuerpo" id="hilo">
       <div class="lugar"><div><b>${esc(c.d.nombre)}</b>${esc(c.d.lugar)}</div>${c.msgs.length === 1 ? '<button class="tema" id="otra-escena">Change</button>' : ''}</div>
       <div class="chat">
         ${c.msgs.map((m) => m.de === 'yo'
-          ? `<div class="msj yo">${esc(m.t)}</div>${m.tip || m.pron ? `<div class="consejo">${m.tip ? `<b>Better:</b> ${esc(m.tip)}` : ''}${m.tip && m.pron ? '<br>' : ''}${m.pron ? `<b>Pronunciation:</b> ${esc(m.pron)}` : ''}</div>` : ''}`
+          ? `<div class="msj yo ${m.no ? 'borroso' : ''}">${esc(m.t)}</div>${m.tip || m.pron ? `<div class="consejo">${m.tip ? `<b>Better:</b> ${esc(m.tip)}` : ''}${m.tip && m.pron ? '<br>' : ''}${m.pron ? `<b>Pronunciation:</b> ${esc(m.pron)}` : ''}</div>` : ''}`
           : `<div class="msj oso">${hayVoz() ? `<button class="altavoz" data-say="${esc(m.en)}" aria-label="Escuchar a Osito">${I.voz}</button>` : ''}<div>${esc(m.en)}${m.es ? `<small hidden>${esc(m.es)}</small><button class="enlace ver-trad">Translate</button>` : ''}</div></div>`).join('')}
         ${c.ocupado ? '<div class="msj oso"><div>Osito is thinking…</div></div>' : ''}
         ${ideas.length ? `<div class="ideas"><b>Your turn! You can say:</b>${ideas.map((x) => `<div>${hayVoz() ? `<button class="altavoz" data-say="${esc(x.en)}" aria-label="Listen">${I.voz}</button>` : ''}<span>${esc(x.en)}<small hidden>${esc(x.es)}</small></span></div>`).join('')}<button class="enlace" id="ver-ideas">Help in Spanish</button></div>` : ''}
@@ -1873,14 +1874,22 @@ async function mandar(audio) {
   hablar();
   try {
     const unidad = Math.max(1, UNIDADES.filter((u) => abierta(u)).length);
-    const mensajes = (audio ? previos : c.msgs).map((m) => ({ de: m.de, t: m.de === 'yo' ? m.t : m.en }));
+    const mensajes = (audio ? previos : c.msgs).filter((m) => !m.no).map((m) => ({ de: m.de, t: m.de === 'yo' ? m.t : m.en }));
     const { data, error } = await Promise.race([
       sb.functions.invoke('osito', { body: { escena: c.d.id, unidad, audio: audio || undefined, mensajes } }),
       new Promise((_, no) => setTimeout(() => no({ code: 'lento' }), 45000))]);
     if (error) { let motivo = ''; try { motivo = (await error.context.json()).error; } catch (e2) {} throw { code: motivo || 'red' }; }
     const r = data;
-    if (!r || typeof r.en !== 'string') throw new Error('formato');
+    if (!r || (!r.repetir && typeof r.en !== 'string')) throw new Error('formato');
     if (audio) mio.t = r.dijo ? String(r.dijo) : '(audio)';
+    if (r.repetir) { // no se entendió: Osito pide que lo repita, sin gastar turno y sin perder las ideas
+      const otraVez = c.msgs.filter((m) => m.de === 'yo').slice(-2).every((m) => m.no || m === mio) && c.msgs.some((m) => m.no && m.de === 'yo');
+      const f = otraVez ? ["I'm sorry, I still didn't get that. Try one of these, nice and slow.", 'Perdona, todavía no te entendí. Prueba con una de estas, despacio.'] : ["Sorry, I didn't catch that. Can you say it again?", 'Perdona, no te entendí. ¿Lo puedes repetir?'];
+      const antes = previos.filter((m) => m.de === 'oso').pop();
+      mio.no = true; c.msgs.push({ de: 'oso', no: true, en: f[0], es: f[1], ideas: antes && antes.ideas || [], audio: null });
+      c.ocupado = false; if (vista === 'hablar') { hablar(); decir(f[0]); }
+      return;
+    }
     if (r.tip) mio.tip = String(r.tip);
     if (r.pron) mio.pron = String(r.pron);
     const suyo = { de: 'oso', en: r.en, es: typeof r.es === 'string' ? r.es : '', ideas: Array.isArray(r.ideas) ? r.ideas : [], audio: null };
