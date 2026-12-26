@@ -254,7 +254,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .rejilla .parada.hecha .bola { box-shadow: 0 6px 0 var(--oro-osc); }
 .rejilla .parada.cerrada .bola { box-shadow: 0 6px 0 var(--gris-osc); }
 .rejilla .parada .nombre { font-size: .9rem; }
-.fila-enlaces { display: flex; justify-content: center; gap: 16px; }
+.fila-enlaces { display: flex; justify-content: center; gap: 10px; } .fila-enlaces .enlace { white-space: nowrap; }
 .inicio .fila-enlaces .enlace { margin: 0; }
 .pista { margin: 0; text-align: center; color: var(--tinta-suave); font-weight: 700; font-size: .9rem; }
 .inicio .enlace { margin: 0 auto; padding: 2px 8px; font-size: .82rem; }
@@ -291,6 +291,24 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .redondo.mic { background: var(--mejilla-osc); box-shadow: 0 4px 0 #b9435c; }
 .redondo.mic.oyendo { background: var(--rojo); box-shadow: 0 4px 0 var(--rojo-osc); animation: latir 1s ease-in-out infinite; }
 
+/* Stories */
+.dibujo.foto.corto img { width: 24vh; }
+.con-es > .etiqueta, .con-es > .pregunta { display: none; } .con-es .lineas { gap: 4px; } .con-es .linea { padding: 5px 12px; font-size: 1rem; line-height: 1.2; } .con-es .linea small { font-size: .85rem; }
+.cuentos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 12px; }
+.cuento { border: 0; border-radius: 18px; background: var(--nieve); padding: 8px 8px 10px; box-shadow: 0 0 0 2px var(--borde) inset, 0 4px 0 var(--borde); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; line-height: 1.15; }
+.cuento:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 2px var(--borde) inset; } .cuento:disabled { cursor: default; color: #63707a; }
+.tapa { position: relative; display: block; } .tapa img { display: block; width: min(100%, 21vh); aspect-ratio: 1; border-radius: 12px; margin: 0 auto; } .cuento.cerrado img { filter: grayscale(1); opacity: .35; }
+.tapa i { position: absolute; right: -4px; bottom: -4px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: var(--nieve); } .tapa i.no { background: var(--gris); color: #63707a; } .tapa i svg { width: 20px; height: 20px; }
+.mandos { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 12px; } .mandos .tema { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; } .mandos .tema svg { width: 20px; height: 20px; }
+.altavoz.suena { animation: latir 1s ease-in-out infinite; }
+.lineas { display: grid; gap: 6px; } .linea { border: 0; text-align: left; background: none; border-radius: 14px; padding: 8px 12px; font-size: 1.1rem; line-height: 1.25; } .linea small { display: block; font-size: .92rem; color: var(--tinta-suave); } .linea small[hidden] { display: none; }
+.linea { box-shadow: 0 0 0 2px var(--gris) inset; } .linea.otra { margin-left: 26px; background: #fff4d6; box-shadow: none; } .linea.ahora { background: var(--hielo); box-shadow: 0 0 0 2px var(--cielo) inset; }
+.decir { font-family: var(--titulo); font-size: clamp(1.4rem, 7vw, 1.8rem); line-height: 1.25; text-align: center; border: 2px solid var(--borde); border-radius: 20px; padding: 18px 14px; margin-bottom: 14px; }
+.decir small { display: block; font-family: var(--texto); font-size: 1rem; font-weight: 700; color: var(--tinta-suave); margin-top: 6px; } .decir small[hidden] { display: none; }
+.decir .si { color: var(--verde-osc); } .decir .no { color: var(--rojo-osc); text-decoration: underline; text-underline-offset: 4px; }
+.oido { background: #fff4d6; border-radius: 16px; padding: 12px 14px; font-weight: 700; } .oido.bien { background: var(--verde-suave); color: var(--verde-osc); } .oido span { display: block; margin-top: 4px; color: var(--tinta-suave); }
+.repaso { text-align: left; margin-top: 14px; }
+
 @keyframes flotar { 50% { transform: translateY(-5px); } }
 @keyframes latir { 50% { transform: scale(1.06); } }
 @keyframes saltar { 30% { transform: translateY(-16px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } }
@@ -301,11 +319,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=11"></script>
-<script src="escenas.js?v=11"></script>
-<script src="words.js?v=11"></script>
-<script src="hoy.js?v=11"></script>
-<script src="dialogos.js?v=11"></script>
+<script src="gramatica.js?v=12"></script>
+<script src="escenas.js?v=12"></script>
+<script src="words.js?v=12"></script>
+<script src="hoy.js?v=12"></script>
+<script src="dialogos.js?v=12"></script>
+<script src="historias.js?v=12"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1288,7 +1307,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '11';
+const VERSION = '12';
 let nuevaVersion = '';
 function actualizar() {
   if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
@@ -1417,11 +1436,12 @@ function inicio() {
         }).join('')}
       </div>
       <p class="pista">${pista}</p>
-      <div class="fila-enlaces"><button class="enlace" id="avance">My progress</button><button class="enlace" id="borrar">Reset</button><button class="enlace" id="prueba">Level test</button><button class="enlace" id="cerrar-sesion">Sign out</button></div>
+      <div class="fila-enlaces"><button class="enlace" id="cuentos">Stories</button><button class="enlace" id="avance">Progress</button><button class="enlace" id="borrar">Reset</button><button class="enlace" id="prueba">Level test</button><button class="enlace" id="cerrar-sesion">Sign out</button></div>
     </main>`;
   app.querySelectorAll('.parada:not(.cerrada)').forEach((b) => b.onclick = () => empezar(+b.dataset.i));
   app.querySelector('#hoy').onclick = hoy;
   app.querySelector('#avance').onclick = wAvance;
+  app.querySelector('#cuentos').onclick = historias;
   app.querySelector('#antes').onclick = () => { verU--; inicio(); };
   app.querySelector('#despues').onclick = () => { verU++; inicio(); };
   app.querySelector('#prueba').onclick = empezarDiag;
@@ -1761,14 +1781,14 @@ const AVISOS_MIC = {
   otro: ['The microphone did not start. Try again.', 'El micrófono no arrancó. Recarga la página e intenta otra vez.']
 };
 async function fallaMic(codigo, detalle) {
-  const c = chat; if (!c) return;
+  const c = vista === 'leer' ? H : chat; if (!c) return;
   if (codigo === 'not_granted') {
     codigo = 'bloqueado';
     try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'prompt') codigo = 'preguntar'; } catch (e) {}
   }
   const a = AVISOS_MIC[codigo] || AVISOS_MIC.otro;
   c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v' + VERSION].filter(Boolean).join(' · ')}]` };
-  if (chat === c && vista === 'hablar') hablar();
+  if (vista === 'leer' && H === c) hPintar(); else if (chat === c && vista === 'hablar') hablar();
 }
 /* Permiso del micrófono en esta página: '' (no se sabe), 'prompt' (va a preguntar), 'granted' o 'denied'.
    Se mira al entrar en Talk, para avisar antes de que la persona toque el botón. */
@@ -1907,7 +1927,7 @@ async function mandar(audio) {
   } catch (e) {
     c.msgs.pop(); if (audio) { if (!e || e.code !== 'audio') c.pendiente = audio; } else c.borrador = t;
     const MOTIVOS = {
-      limite_diario: 'You used your 60 messages today. See you tomorrow!',
+      limite_diario: 'You used your 100 messages today. See you tomorrow!',
       descanso: 'Osito needs a break. Try again in a minute.',
       no_permitido: 'Your email is not on the Osito English list.',
       falta_clave: 'The conversation is not set up on the server yet.',
@@ -1924,8 +1944,9 @@ async function mandar(audio) {
 /* Micrófono: graba tu voz y se la envía a Gemini, que te escucha de verdad (palabras y pronunciación). */
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
   let grab = null, flujo = null, ctxAudio = null, vigia = null, pidiendo = 0;
+  const conMic = () => (vista === 'hablar' && chat) || (vista === 'leer' && H); // pantallas que graban: Talk y Stories
   const pintarMic = () => {
-    if (vista !== 'hablar') return;
+    if (!conMic()) return;
     const m = app.querySelector('#mic'), o = app.querySelector('#oye'), t = app.querySelector('#texto');
     if (m) m.classList.toggle('oyendo', oyendo); if (o) o.hidden = !oyendo;
     if (t) t.placeholder = oyendo ? 'Listening…' : 'Speak or type in English';
@@ -1948,24 +1969,24 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
         const n = (e && e.name) || '';
         throw { code: /NotAllowed|Security/.test(n) ? 'not_granted' : /NotFound|Overconstrained/.test(n) ? 'sin_microfono' : /NotReadable|Abort/.test(n) ? 'ocupado' : 'otro', detalle: n };
       } finally { if (pidiendo === pedido) pidiendo = 0; }
-      if (vista !== 'hablar') { f.getTracks().forEach((p) => p.stop()); return; } // salió de la pantalla mientras daba permiso
+      if (!conMic()) { f.getTracks().forEach((p) => p.stop()); return; } // salió de la pantalla mientras daba permiso
       flujo = f;
       const trozos = []; let r;
       try { r = new MediaRecorder(flujo, { audioBitsPerSecond: 32000 }); } catch (e) { soltar(); throw { code: 'otro', detalle: e && e.name }; }
-      grab = r; r.hablo = false; r.cancelado = false;
+      grab = r; r.hablo = false; r.cancelado = false; r.para = conMic();
       r.ondataavailable = (e) => { if (e.data && e.data.size) trozos.push(e.data); };
       r.onstop = async () => {
         const tipo = r.mimeType || 'audio/webm';
         grab = null; oyendo = false; soltar(); pintarMic();
-        if (r.cancelado || vista !== 'hablar' || !chat) return;
+        if (r.cancelado || !conMic() || conMic() !== r.para) return;
         const blob = new Blob(trozos, { type: tipo });
         if (!r.hablo || blob.size < 800) return fallaMic('sin_voz');
         const data = await new Promise((ok) => { const l = new FileReader(); l.onloadend = () => ok(String(l.result).split(',')[1] || ''); l.onerror = () => ok(''); l.readAsDataURL(blob); });
         const mime = tipo.includes('webm') ? 'audio/webm' : tipo.includes('ogg') ? 'audio/ogg' : tipo.includes('mp4') ? 'audio/m4a' : tipo.split(';')[0];
-        if (data) mandar({ mime, data }); else fallaMic('otro');
+        if (data && vista === 'leer') hOyo({ mime, data }, blob); else if (data) mandar({ mime, data }); else fallaMic('otro');
       };
       try { r.start(); } catch (e) { grab = null; soltar(); throw { code: 'otro', detalle: e && e.name }; }
-      oyendo = true; permisoMic = 'granted'; if (chat.aviso) { chat.aviso = null; hablar(); } else pintarMic();
+      oyendo = true; permisoMic = 'granted'; if (vista === 'hablar' && chat.aviso) { chat.aviso = null; hablar(); } else if (vista === 'leer' && H.aviso) { H.aviso = null; hPintar(); } else pintarMic();
       // Corta solo: 1,8 s de silencio después de hablar, 15 s si nadie habla, 30 s como máximo. Tocar el botón rojo siempre envía.
       const t0 = Date.now(); let ultimaVoz = 0, piso = 0.02, medidor = null;
       try {

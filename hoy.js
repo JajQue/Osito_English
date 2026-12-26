@@ -95,12 +95,14 @@ const barraTitulo = (t) => `<div class="tope"><button class="cerrar" id="salir" 
 
 /* Las partes de hoy. "nada" = no hay nada que hacer en esa parte, así que no frena la sesión. */
 function partes() {
-  const t = tEstado(), g = Math.min(MAX_TEMAS, gVencidos().length), w = wPendientes(), l = LECCIONES[pendiente()];
+  const t = tEstado(), g = Math.min(MAX_TEMAS, gVencidos().length), w = wPendientes(), l = LECCIONES[pendiente()], cuento = hPendiente();
   return [
     { k: 'words', n: 'Words', d: w ? `${w} ${w === 1 ? 'word' : 'words'}` : 'Nothing to review', nada: !w, ir: () => palabras() },
     { k: 'grammar', n: 'Grammar', d: g ? `${g} ${g === 1 ? 'topic' : 'topics'}` : 'Nothing to review', nada: !g, ir: gramatica },
     { k: 'lesson', n: 'New lesson', d: l ? tr(l.nombre) : 'Course finished', nada: !l, ir: () => empezar(pendiente()) },
-    { k: 'listen', n: 'Listening', d: hayVoz() ? '6 sentences' : 'No voice on this phone', nada: !hayVoz(), ir: escuchar },
+    // Una historia nueva cuando hay una abierta; si no, seis frases para escuchar.
+    cuento ? { k: 'listen', n: 'Story', d: cuento.t, nada: false, ir: () => { desdeLista = false; historia(cuento); } }
+      : { k: 'listen', n: 'Listening', d: hayVoz() ? '6 sentences' : 'No voice on this phone', nada: !hayVoz(), ir: escuchar },
     { k: 'talk', n: 'Talk', d: 'One real conversation', nada: !IA, ir: hablar }
   ].map((p) => Object.assign(p, { listo: !!t.h[p.k] || p.nada }));
 }
@@ -128,6 +130,7 @@ function juntar(fuentes) {
   if (ws.length) est.w = Object.assign({}, ws[0], { c: ws.reduce((c, w) => masNuevo(c, w.c), {}), base: Math.max(...ws.map((w) => w.base || 0)) });
   est.g = fuentes.reduce((g, f) => masNuevo(g, f.g), {});
   est.d = {}; for (const f of fuentes) for (const k in f.d || {}) est.d[k] = Math.max(est.d[k] || 0, f.d[k]); // conversaciones terminadas
+  est.h = {}; for (const f of fuentes) for (const k in f.h || {}) est.h[k] = Math.max(est.h[k] || 0, f.h[k]); // historias terminadas
   const ts = fuentes.map((f) => f.t).filter((t) => t && t.d === HOY());
   if (ts.length) est.t = { d: HOY(), h: Object.assign({}, ...ts.map((t) => t.h)), talk: Math.max(...ts.map((t) => t.talk || 0)) };
 }
