@@ -216,6 +216,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .resultado div { min-width: 0; } .resultado small { display: block; font-weight: 700; color: var(--tinta-suave); }
 .resultado b { display: block; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; } .resultado span { color: var(--tinta-suave); font-weight: 700; overflow-wrap: anywhere; }
 .ayudas { display: flex; justify-content: center; gap: 18px; } .ayudas .enlace { margin: 6px 0 -6px; padding: 8px; }
+.ideas { background: #fff4d6; border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; } .ideas > b { color: #8a6200; }
+.ideas div { display: flex; align-items: center; gap: 10px; font-weight: 700; } .ideas small { display: block; font-weight: 500; color: var(--tinta-suave); } .ideas small[hidden] { display: none; }
+.ideas .altavoz { width: 38px; height: 38px; } .ideas .enlace { margin: 0; padding: 0; justify-self: start; font-size: .9rem; }
 .oye { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font-weight: 800; color: var(--rojo-osc); } .oye[hidden] { display: none; }
 .oye i { flex: 1; height: 10px; border-radius: 99px; background: var(--gris); overflow: hidden; } .oye i::before { content: ''; display: block; height: 100%; width: var(--fuerza, 0%); background: var(--rojo); border-radius: 99px; transition: width .1s; }
 .aviso p { margin: 8px 0 0; } .aviso .enlace { margin: 8px 0 0; padding: 0; } .aviso .boton { margin-top: 10px; }
@@ -292,10 +295,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=4"></script>
-<script src="escenas.js?v=4"></script>
-<script src="words.js?v=4"></script>
-<script src="hoy.js?v=4"></script>
+<script src="gramatica.js?v=5"></script>
+<script src="escenas.js?v=5"></script>
+<script src="words.js?v=5"></script>
+<script src="hoy.js?v=5"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1723,12 +1726,12 @@ const GRAMATICA = [
 
 /* ---------- Conversación con Osito (el servidor habla con Gemini; la clave nunca llega aquí) ---------- */
 const TEMAS = [
-  { id: 'presentate', nombre: 'Introduce yourself', guia: 'saludos, decir tu nombre y cómo estás', en: 'Hello! I am Osito. What is your name?', es: '¡Hola! Soy Osito. ¿Cómo te llamas?' },
-  { id: 'gustos', nombre: 'Things you like', guia: 'cosas que te gusta comer, tomar o leer', en: 'Hi! I like apples. What do you like?', es: '¡Hola! Me gustan las manzanas. ¿Qué te gusta a ti?' },
-  { id: 'dia', nombre: 'Your day', guia: 'qué tienes y qué quieres hoy: trabajo, tiempo, comida', en: 'Good morning! Do you have work today?', es: '¡Buenos días! ¿Tienes trabajo hoy?' }
+  { id: 'presentate', nombre: 'Introduce yourself', guia: 'saludos, decir tu nombre y cómo estás', en: 'Hello! I am Osito. What is your name?', es: '¡Hola! Soy Osito. ¿Cómo te llamas?', ideas: [{ en: 'My name is Ana.', es: 'Me llamo Ana.' }, { en: 'Hello! I am Luis.', es: '¡Hola! Soy Luis.' }] },
+  { id: 'gustos', nombre: 'Things you like', guia: 'cosas que te gusta comer, tomar o leer', en: 'Hi! I like apples. What do you like?', es: '¡Hola! Me gustan las manzanas. ¿Qué te gusta a ti?', ideas: [{ en: 'I like pizza.', es: 'Me gusta la pizza.' }, { en: 'I like music and books.', es: 'Me gustan la música y los libros.' }] },
+  { id: 'dia', nombre: 'Your day', guia: 'qué tienes y qué quieres hoy: trabajo, tiempo, comida', en: 'Good morning! Do you have work today?', es: '¡Buenos días! ¿Tienes trabajo hoy?', ideas: [{ en: 'Yes, I have work today.', es: 'Sí, hoy tengo trabajo.' }, { en: 'No, I am at home.', es: 'No, estoy en casa.' }] }
 ];
 let chat = null;
-function nuevoChat(k) { const t = TEMAS[k]; chat = { k, msgs: [{ de: 'oso', en: t.en, es: t.es }], ocupado: false, borrador: '', error: '', aviso: null, pendiente: null }; }
+function nuevoChat(k) { const t = TEMAS[k]; chat = { k, msgs: [{ de: 'oso', en: t.en, es: t.es, ideas: t.ideas }], ocupado: false, borrador: '', error: '', aviso: null, pendiente: null }; }
 
 /* Problemas del micrófono: siempre se explican en pantalla, con la ayuda en español. El botón nunca desaparece. */
 const AVISOS_MIC = {
@@ -1748,7 +1751,7 @@ async function fallaMic(codigo, detalle) {
     try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'prompt') codigo = 'preguntar'; } catch (e) {}
   }
   const a = AVISOS_MIC[codigo] || AVISOS_MIC.otro;
-  c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v4'].filter(Boolean).join(' · ')}]` };
+  c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v5'].filter(Boolean).join(' · ')}]` };
   if (chat === c && vista === 'hablar') hablar();
 }
 /* Permiso del micrófono en esta página: '' (no se sabe), 'prompt' (va a preguntar), 'granted' o 'denied'.
@@ -1781,7 +1784,7 @@ function abrirMic() {
 function hablar() {
   ses = null; vista = 'hablar';
   if (!chat) nuevoChat(0);
-  const c = chat;
+  const c = chat, ultimo = c.msgs[c.msgs.length - 1], ideas = !c.ocupado && ultimo.de === 'oso' && ultimo.ideas || [];
   app.innerHTML = `
     <div class="tope">
       <button class="cerrar" id="salir" aria-label="Volver al inicio">${I.x}</button>
@@ -1794,6 +1797,7 @@ function hablar() {
           ? `<div class="msj yo">${esc(m.t)}</div>${m.tip || m.pron ? `<div class="consejo">${m.tip ? `<b>Better:</b> ${esc(m.tip)}` : ''}${m.tip && m.pron ? '<br>' : ''}${m.pron ? `<b>Pronunciation:</b> ${esc(m.pron)}` : ''}</div>` : ''}`
           : `<div class="msj oso">${hayVoz() ? `<button class="altavoz" data-say="${esc(m.en)}" aria-label="Escuchar a Osito">${I.voz}</button>` : ''}<div>${esc(m.en)}${m.es ? `<small hidden>${esc(m.es)}</small><button class="enlace ver-trad">Translate</button>` : ''}</div></div>`).join('')}
         ${c.ocupado ? '<div class="msj oso"><div>Osito is thinking…</div></div>' : ''}
+        ${ideas.length ? `<div class="ideas"><b>Your turn! You can say:</b>${ideas.map((x) => `<div>${hayVoz() ? `<button class="altavoz" data-say="${esc(x.en)}" aria-label="Listen">${I.voz}</button>` : ''}<span>${esc(x.en)}<small hidden>${esc(x.es)}</small></span></div>`).join('')}<button class="enlace" id="ver-ideas">Help in Spanish</button></div>` : ''}
         ${c.error ? `<div class="aviso">${esc(c.error)}${c.pendiente ? '<button class="boton chico" id="reenviar">Send again</button>' : ''}</div>` : ''}
         ${permisoMic === 'prompt' && !c.aviso && !oyendo && IA ? `<div class="aviso">To talk with Osito, turn on the microphone and choose <b>Allow</b>.<button class="boton" id="activar">${I.mic} Turn on microphone</button></div>` : ''}
         ${c.aviso ? `<div class="aviso" role="alert">${esc(c.aviso.en)}<button class="enlace" id="ayuda">Help in Spanish</button><p hidden>${esc(c.aviso.es)}</p></div>` : ''}
@@ -1815,7 +1819,8 @@ function hablar() {
   app.querySelector('#mandar').onclick = () => mandar();
   const osos = c.msgs.filter((m) => m.de === 'oso');
   app.querySelectorAll('.msj.oso [data-say]').forEach((b, i) => b.onclick = () => sonar(osos[i] && osos[i].audio, b.dataset.say));
-  const mic = app.querySelector('#mic');
+  const mic = app.querySelector('#mic'), verIdeas = app.querySelector('#ver-ideas');
+  if (verIdeas) verIdeas.onclick = () => { app.querySelectorAll('.ideas small').forEach((x) => { x.hidden = false; }); verIdeas.hidden = true; hilo.scrollTop = hilo.scrollHeight; };
   const activar = app.querySelector('#activar'); if (activar) activar.onclick = abrirMic;
   mirarPermiso();
   if (mic) mic.onclick = () => (oyendo ? DICT.stop() : abrirMic());
@@ -1824,10 +1829,25 @@ function hablar() {
   if (otra) otra.onclick = () => mandar(c.pendiente);
 }
 
+/* Pide la voz de Gemini y espera 3,5 s como máximo; si no llega, habla la voz del teléfono.
+   Cuando se acaba el cupo gratis del día, se deja de pedir para no perder tiempo. */
+let sinVozIA = 0;
+async function vozDeOsito(texto) {
+  if (sinVozIA === HOY()) return null;
+  try {
+    return await Promise.race([
+      sb.functions.invoke('osito', { body: { decir: texto } }).then(({ data, error }) => {
+        if (error || !data) return null;
+        if (!data.audio) sinVozIA = HOY();
+        return data.audio || null;
+      }),
+      new Promise((ok) => setTimeout(() => ok(null), 3500))]);
+  } catch (e) { return null; }
+}
+
 async function mandar(audio) {
   const c = chat, t = audio ? '' : (c.borrador || '').trim();
   if ((!t && !audio) || !IA || c.ocupado) return;
-  const porVoz = !!audio;
   const mio = { de: 'yo', t: audio ? '…' : t };
   const previos = c.msgs.slice();
   c.msgs.push(mio); if (!audio) c.borrador = ''; c.ocupado = true; c.error = ''; c.aviso = null; c.pendiente = null;
@@ -1836,7 +1856,7 @@ async function mandar(audio) {
     const unidad = Math.max(1, UNIDADES.filter((u) => abierta(u)).length);
     const mensajes = (audio ? previos : c.msgs).map((m) => ({ de: m.de, t: m.de === 'yo' ? m.t : m.en }));
     const { data, error } = await Promise.race([
-      sb.functions.invoke('osito', { body: { tema: TEMAS[c.k].id, unidad, voz: true, audio: audio || undefined, mensajes } }),
+      sb.functions.invoke('osito', { body: { tema: TEMAS[c.k].id, unidad, audio: audio || undefined, mensajes } }),
       new Promise((_, no) => setTimeout(() => no({ code: 'lento' }), 45000))]);
     if (error) { let motivo = ''; try { motivo = (await error.context.json()).error; } catch (e2) {} throw { code: motivo || 'red' }; }
     const r = data;
@@ -1844,13 +1864,15 @@ async function mandar(audio) {
     if (audio) mio.t = r.dijo ? String(r.dijo) : '(audio)';
     if (r.tip) mio.tip = String(r.tip);
     if (r.pron) mio.pron = String(r.pron);
-    c.msgs.push({ de: 'oso', en: r.en, es: typeof r.es === 'string' ? r.es : '', audio: r.audio || null });
+    const suyo = { de: 'oso', en: r.en, es: typeof r.es === 'string' ? r.es : '', ideas: Array.isArray(r.ideas) ? r.ideas : [], audio: null };
+    c.msgs.push(suyo);
     if (est.ultimo !== dia(0)) { est.racha = est.ultimo === dia(1) ? est.racha + 1 : 1; est.ultimo = dia(0); }
     est.xp += 2; hablado(); guardar();
     c.ocupado = false;
     if (vista === 'hablar') hablar();
-    // Conversación de voz: cuando Osito termina de hablar, el micrófono se abre otra vez.
-    sonar(r.audio, r.en).then(() => { if (porVoz && chat === c && vista === 'hablar') abrirMic(); });
+    // El texto ya se ve; la voz llega aparte. El micrófono no se abre solo: la persona piensa y toca cuando está lista.
+    const turno = turnoVoz;
+    vozDeOsito(r.en).then((audio2) => { suyo.audio = audio2; if (chat === c && vista === 'hablar' && !oyendo && turno === turnoVoz) sonar(audio2, r.en); });
     return;
   } catch (e) {
     c.msgs.pop(); if (audio) { if (!e || e.code !== 'audio') c.pendiente = audio; } else c.borrador = t;
@@ -1914,7 +1936,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
       };
       try { r.start(); } catch (e) { grab = null; soltar(); throw { code: 'otro', detalle: e && e.name }; }
       oyendo = true; permisoMic = 'granted'; if (chat.aviso) { chat.aviso = null; hablar(); } else pintarMic();
-      // Corta solo: 1,8 s de silencio después de hablar, 10 s si nadie habla, 30 s como máximo. Tocar el botón rojo siempre envía.
+      // Corta solo: 1,8 s de silencio después de hablar, 15 s si nadie habla, 30 s como máximo. Tocar el botón rojo siempre envía.
       const t0 = Date.now(); let ultimaVoz = 0, piso = 0.02, medidor = null;
       try {
         ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
@@ -1933,7 +1955,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
         piso = Math.min(piso * 1.004, Math.max(fuerza, 0.002)); // ruido de fondo del lugar
         if (fuerza > Math.max(0.015, piso * 2.5)) { ultimaVoz = ahora; r.hablo = true; }
         const o = app.querySelector('#oye'); if (o) o.style.setProperty('--fuerza', Math.min(100, fuerza * 500) + '%');
-        if ((ultimaVoz && ahora - ultimaVoz > 1800) || (!r.hablo && ahora - t0 > 10000) || ahora - t0 > 30000) parar();
+        if ((ultimaVoz && ahora - ultimaVoz > 1800) || (!r.hablo && ahora - t0 > 15000) || ahora - t0 > 30000) parar();
       }, 120);
     },
     stop: () => { if (grab) grab.hablo = true; parar(); }, // tocar para terminar cuenta como "ya hablé"
