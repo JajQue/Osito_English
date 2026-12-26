@@ -30,6 +30,7 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 - **Gramática:** 115 temas con repaso a los 1, 3, 7, 16, 35 y 90 días, con frases propias que rotan (`gramatica.js`).
 - **Progreso:** se guarda en el teléfono y en la nube (tabla `progreso`); cada persona ve solo lo suyo.
 - **Conversación:** la app llama a la función `osito`, y esta habla con Gemini. La clave de Gemini vive solo en los secretos de Supabase (`GEMINI_API_KEY`), nunca en este repositorio.
+- **Conversaciones con final:** 30 escenas de la vida real en Estados Unidos, 6 por nivel (`dialogos.js` y `ESCENAS` en el servidor). De 4 turnos en A1 a 8 en C1. Si la persona se despide, Osito también. Al terminar se repasan hasta dos frases corregidas.
 - **Voz:** la app graba la voz de la persona y se la envía a Gemini, que escucha el audio real, corrige palabras y pronunciación, y responde. Primero aparece el texto y luego suena la voz de Gemini; si no llega en 3,5 segundos o se acabó el cupo del día, se usa la del teléfono. El micrófono solo se abre cuando la persona lo toca, y en cada turno hay dos ideas de respuesta.
 - **Gramática por nivel:** Osito conversa solo con la gramática de las unidades que la persona ya abrió y la hace practicar la de su unidad actual. La lista está en la función `osito` (`GRAMATICA`) y sigue la ruta del curso, de A1 a C1.
 - **Límite:** 60 mensajes de conversación por persona al día.

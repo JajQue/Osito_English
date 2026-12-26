@@ -86,13 +86,11 @@ function finPractica(titulo, s) {
 
 /* ---------- Today ---------- */
 let desdeHoy = false;
-const TURNOS = 3;
 const volver = () => { wCallar(); if (desdeHoy) hoy(); else inicio(); };
 const unidadActual = () => { const l = LECCIONES[Math.min(pendiente(), LECCIONES.length - 1)]; return UNIDADES.findIndex((u) => u.lecciones && u.lecciones.includes(l)); };
 function tEstado() { if (!est.t || est.t.d !== HOY()) est.t = { d: HOY(), h: {}, talk: 0 }; return est.t; }
 function sumaRacha() { if (est.ultimo !== dia(0)) { est.racha = est.ultimo === dia(1) ? est.racha + 1 : 1; est.ultimo = dia(0); } }
 function hecho(k) { tEstado().h[k] = 1; sumaRacha(); guardar(); }
-function hablado() { const t = tEstado(); t.talk++; if (t.talk >= TURNOS) hecho('talk'); }
 const barraTitulo = (t) => `<div class="tope"><button class="cerrar" id="salir" aria-label="Back">${I.x}</button><h1 class="titulo-chat">${t}</h1></div>`;
 
 /* Las partes de hoy. "nada" = no hay nada que hacer en esa parte, así que no frena la sesión. */
@@ -103,7 +101,7 @@ function partes() {
     { k: 'grammar', n: 'Grammar', d: g ? `${g} ${g === 1 ? 'topic' : 'topics'}` : 'Nothing to review', nada: !g, ir: gramatica },
     { k: 'lesson', n: 'New lesson', d: l ? tr(l.nombre) : 'Course finished', nada: !l, ir: () => empezar(pendiente()) },
     { k: 'listen', n: 'Listening', d: hayVoz() ? '6 sentences' : 'No voice on this phone', nada: !hayVoz(), ir: escuchar },
-    { k: 'talk', n: 'Talk', d: `${TURNOS} messages with Osito`, nada: !IA, ir: hablar }
+    { k: 'talk', n: 'Talk', d: 'One real conversation', nada: !IA, ir: hablar }
   ].map((p) => Object.assign(p, { listo: !!t.h[p.k] || p.nada }));
 }
 const partesListas = () => partes().filter((p) => p.listo).length;
@@ -129,6 +127,7 @@ function juntar(fuentes) {
   const ws = fuentes.map((f) => f.w).filter((w) => w && w.v === 2);
   if (ws.length) est.w = Object.assign({}, ws[0], { c: ws.reduce((c, w) => masNuevo(c, w.c), {}), base: Math.max(...ws.map((w) => w.base || 0)) });
   est.g = fuentes.reduce((g, f) => masNuevo(g, f.g), {});
+  est.d = {}; for (const f of fuentes) for (const k in f.d || {}) est.d[k] = Math.max(est.d[k] || 0, f.d[k]); // conversaciones terminadas
   const ts = fuentes.map((f) => f.t).filter((t) => t && t.d === HOY());
   if (ts.length) est.t = { d: HOY(), h: Object.assign({}, ...ts.map((t) => t.h)), talk: Math.max(...ts.map((t) => t.talk || 0)) };
 }
