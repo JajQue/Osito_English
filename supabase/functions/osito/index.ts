@@ -55,12 +55,34 @@ const GRAMATICA: [string, string][] = [
 const json = (cuerpo: unknown, status = 200) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
-async function gemini(modelo: string, clave: string, cuerpo: unknown) {
-  return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': clave, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cuerpo),
-  })
+// Primero el modelo ligero: contesta en cerca de un segundo y su cupo gratis es mucho mayor. El otro queda de respaldo.
+const MODELOS = [...new Set([Deno.env.get('GEMINI_MODEL'), 'gemini-3.5-flash-lite', 'gemini-3.8-flash'].filter(Boolean) as string[])]
+const VOCES = [...new Set([Deno.env.get('GEMINI_TTS_MODEL'), 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'].filter(Boolean) as string[])]
+
+// Devuelve los datos, o el código de error. Ninguna llamada puede dejar a la persona esperando sin fin.
+async function gemini(modelo: string, clave: string, cuerpo: unknown, espera: number): Promise<{ datos?: any; estado: number }> {
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: 'POST',
+      headers: { 'x-goog-api-key': clave, 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(espera),
+    })
+    if (r.ok) return { datos: await r.json(), estado: 200 }
+    console.error(modelo, r.status, (await r.text()).slice(0, 300))
+    return { estado: r.status }
+  } catch (e) {
+    console.error(modelo, String(e))
+    return { estado: 0 }
+  }
+}
+
+function leerJson(datos: any): Record<string, unknown> | null {
+  const texto: string = (datos?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('')
+  try {
+    const x = JSON.parse(texto.slice(texto.indexOf('{'), texto.lastIndexOf('}') + 1))
+    return typeof x.en === 'string' && x.en ? x : null
+  } catch { return null }
 }
 
 const manejar = withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -91,7 +113,6 @@ const manejar = withSupabase({ auth: 'user' }, async (req, ctx) => {
 
   const clave = Deno.env.get('GEMINI_API_KEY')
   if (!clave) return json({ error: 'falta_clave' }, 503)
-  const modelo = Deno.env.get('GEMINI_MODEL') || 'gemini-3.8-flash'
 
   const historial = mensajes.map((m) => (m.de === 'yo' ? 'Alumno: ' : 'Osito: ') + String(m.t ?? '').slice(0, 300)).join('\n')
   const pedido = `Eres Osito, un oso polar amable que ayuda a hispanohablantes, niños y adultos, a practicar inglés conversando.
@@ -111,34 +132,28 @@ ${historial || '(empieza ahora)'}`
 
   const partes: unknown[] = [{ text: pedido }]
   if (audio) partes.push({ inlineData: { mimeType: audio.mime, data: audio.data } })
-  const r = await gemini(modelo, clave, { contents: [{ role: 'user', parts: partes }] })
-  if (r.status === 429) return json({ error: 'descanso' }, 429)
-  if (!r.ok) {
-    console.error('gemini', r.status, (await r.text()).slice(0, 500))
-    return json({ error: audio ? 'audio' : 'ia' }, 502)
+  let salida: Record<string, unknown> | null = null
+  const estados: number[] = []
+  for (const modelo of MODELOS) {
+    const r = await gemini(modelo, clave, { contents: [{ role: 'user', parts: partes }], generationConfig: { responseMimeType: 'application/json' } }, 14000)
+    salida = r.datos ? leerJson(r.datos) : null
+    if (salida) break
+    estados.push(r.estado)
   }
-  const datos = await r.json()
-  const texto: string = (datos?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('')
-  const ini = texto.indexOf('{'), fin = texto.lastIndexOf('}')
-  let salida: Record<string, unknown>
-  try { salida = JSON.parse(texto.slice(ini, fin + 1)) } catch { return json({ error: 'ia' }, 502) }
-  if (typeof salida.en !== 'string' || !salida.en) return json({ error: 'ia' }, 502)
+  if (!salida) return estados.every((e) => e === 429) ? json({ error: 'descanso' }, 429) : json({ error: 'ia' }, 502)
   if (audio && (typeof salida.dijo !== 'string' || !salida.dijo.trim())) return json({ error: 'audio' }, 422)
 
   // Voz de Gemini para la respuesta. Si falla o no hay cupo, la app usa la voz del teléfono.
   let voz: { mime: string; data: string } | null = null
   if (cuerpo.voz) {
-    try {
-      const v = await gemini(Deno.env.get('GEMINI_TTS_MODEL') || 'gemini-3.8-flash-tts', clave, {
-        contents: [{ role: 'user', parts: [{ text: salida.en, speech_metadata: { style: 'warm, friendly and a little slow, like a kind teacher talking to a beginner' } }] }],
+    for (const modelo of VOCES) {
+      const { datos: d } = await gemini(modelo, clave, {
+        contents: [{ role: 'user', parts: [{ text: salida.en }] }],
         generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: Deno.env.get('GEMINI_VOZ') || 'Kore' } } },
-      })
-      if (v.ok) {
-        const d = await v.json()
-        const p = (d?.candidates?.[0]?.content?.parts ?? []).find((x: { inlineData?: unknown }) => x.inlineData)?.inlineData
-        if (p?.data) voz = { mime: String(p.mimeType || 'audio/wav'), data: String(p.data) }
-      } else console.error('tts', v.status, (await v.text()).slice(0, 300))
-    } catch (e) { console.error('tts', String(e)) }
+      }, 7000)
+      const p = (d?.candidates?.[0]?.content?.parts ?? []).find((x: { inlineData?: unknown }) => x.inlineData)?.inlineData
+      if (p?.data) { voz = { mime: String(p.mimeType || 'audio/wav'), data: String(p.data) }; break }
+    }
   }
 
   await ctx.supabaseAdmin.from('uso_ia').upsert({ usuario_id: uid, dia, mensajes: usados + 1 })

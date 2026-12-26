@@ -60,11 +60,15 @@ function practicar(o) {
     tips: 0, hechos: 0, vidas: 5, fallos: 0, primeras: 0, resp: null, estado: 'pensando', fin: o.fin };
   paso();
 }
-function avanzarLibre(ok) {
+function avanzarLibre(ok, nose) {
   const s = ses, p = s.cola.shift();
   s.hechos++;
-  if (!p.repetido && p.t !== 'carta') { if (ok) s.primeras++; if (p.al) p.al(ok); }
-  if (!ok) { s.fallos++; s.total++; s.cola.push(Object.assign({}, p, { repetido: true })); } // se practica otra vez, sin cambiar la nota
+  if (!p.repetido && p.t !== 'carta') { if (ok) s.primeras++; if (p.al) p.al(ok, !!nose || s.ayudado); }
+  if (!ok) { // se practica otra vez, sin cambiar la nota
+    s.fallos++; s.total++; s.cola.push(Object.assign({}, p, { repetido: true }));
+    // Si no la sabía, primero se le enseña: palabra, significado, dibujo y audio.
+    if (p.wid != null && (nose || (p.check && !p.repetido))) { s.total++; s.cola.unshift({ t: 'carta', wid: p.wid, d: W.datos[p.wid] }); }
+  }
   if (!s.cola.length) { ses = null; wCallar(); return s.fin(s); }
   paso();
 }

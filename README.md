@@ -14,6 +14,7 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 | `gramatica.js` | 575 frases para repasar los 115 temas de gramática. |
 | `words.json` | 4054 palabras: palabra, traducción, ejemplo, traducción del ejemplo, grupo, unidad y orden. |
 | `audio/` | Un audio por palabra; el nombre es la posición de la palabra en `words.json`. |
+| `escenas.js` y `emoji/` | Dibujos de la frase de ejemplo de las 500 palabras de A1 (Fluent Emoji 3D de Microsoft, licencia MIT). |
 | `vendor/supabase.js` | Librería de Supabase (versión 2.119.2), incluida para no depender de otro sitio. |
 | `supabase/migrations/` | Tablas y reglas de seguridad de la base de datos. |
 | `supabase/functions/osito/` | Función del servidor que conversa con Gemini. |
@@ -23,7 +24,8 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 - **Entrada:** con Google. Solo entran los correos de la tabla `permitidos` (tope de 5).
 - **Prueba de nivel:** la primera vez, la persona elige entre empezar de cero o hacer la prueba. La prueba hace dos preguntas por unidad (una de gramática y una de armar la frase), se detiene al fallar las dos de una unidad o al sumar tres fallos, y ubica a la persona en la primera unidad donde falló. Las unidades anteriores quedan abiertas para repasar. Se puede repetir desde el inicio con "Level test".
 - **Today:** la sesión diaria, en cinco partes: palabras, gramática, lección nueva, listening y charla. Cada parte se marca al terminarla.
-- **Words:** banco de 4054 palabras repartido por nivel (A1 500, A2 700, B1 1000, B2 1100, C1 754) y por unidad. Cada palabra pasa cuatro pruebas en días distintos: leerla, oírla, escribirla y armar una frase. Los plazos son 1, 3, 7 y 21 días; si a los 21 la escribe bien, queda dominada y sigue volviendo a los 45, 90 y 180. Si falla, baja de etapa y vuelve mañana. Quien entra por la prueba de nivel comprueba también las palabras de los niveles anteriores.
+- **Words:** banco de 4054 palabras repartido por nivel (A1 500, A2 700, B1 1000, B2 1100, C1 754) y por unidad. Cada palabra pasa cuatro pruebas en días distintos: leerla, oírla, armarla con letras y usarla en una frase. Los plazos son 1, 3, 7 y 21 días; si a los 21 la escribe de memoria, queda dominada y sigue volviendo a los 45, 90 y 180. Si falla, baja de etapa y vuelve mañana. Quien entra por la prueba de nivel comprueba también las palabras de los niveles anteriores eligiendo su significado; si no sabe una, se le enseña ahí mismo y ocupa el lugar de una nueva del día. Pedir ayuda o tocar "I don't know yet" no baja de etapa.
+- **Después de cada respuesta:** bien o mal, se muestra la frase completa, suena y se puede oír otra vez.
 - **Gramática:** 115 temas con repaso a los 1, 3, 7, 16, 35 y 90 días, con frases propias que rotan (`gramatica.js`).
 - **Progreso:** se guarda en el teléfono y en la nube (tabla `progreso`); cada persona ve solo lo suyo.
 - **Conversación:** la app llama a la función `osito`, y esta habla con Gemini. La clave de Gemini vive solo en los secretos de Supabase (`GEMINI_API_KEY`), nunca en este repositorio.
@@ -38,8 +40,8 @@ Curso completo de A1 a C1: 29 unidades, 144 lecciones, 1031 palabras y expresion
 ## Tareas comunes
 
 - **Invitar a alguien:** agregar su correo de Gmail, en minúsculas, en la tabla `permitidos` desde el panel de Supabase.
-- **Cambiar el modelo de Gemini:** crear el secreto `GEMINI_MODEL` en Supabase con el nombre del modelo. Si no existe, se usa `gemini-3.8-flash`.
-- **Cambiar la voz de Osito:** secretos `GEMINI_TTS_MODEL` (por defecto `gemini-3.8-flash-tts`) y `GEMINI_VOZ` (por defecto `Kore`).
+- **Cambiar el modelo de Gemini:** crear el secreto `GEMINI_MODEL` en Supabase con el nombre del modelo. Si no existe, se usa `gemini-3.5-flash-lite` (rápido y con más cupo gratis) y `gemini-3.8-flash` de respaldo.
+- **Cambiar la voz de Osito:** secretos `GEMINI_TTS_MODEL` (por defecto `gemini-3.8-flash-tts`, con `gemini-3.8-flash-lite-tts` de respaldo) y `GEMINI_VOZ` (por defecto `Kore`).
 - **Publicar cambios:** la página se sirve con GitHub Pages desde la rama `main`; al subir cambios se actualiza sola.
 
 ## Seguridad

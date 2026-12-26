@@ -207,10 +207,21 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .palabra { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
 .palabra b { font-family: var(--titulo); font-size: clamp(1.8rem, 9vw, 2.6rem); line-height: 1.05; overflow-wrap: anywhere; min-width: 0; }
 .ejemplo { border: 2px solid var(--borde); border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
-.significado { margin-top: 16px; background: var(--hielo); border-radius: 16px; padding: 14px 16px; }
-.significado b { display: block; font-size: 1.25rem; overflow-wrap: anywhere; } .significado span { display: block; margin-top: 4px; color: var(--tinta-suave); font-weight: 700; overflow-wrap: anywhere; }
+.dibujo { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 10px; border-radius: 20px; background: var(--hielo); margin: 4px 0 14px; }
+.dibujo img { width: clamp(62px, 14vh, 104px); height: auto; }
+.dibujo.chico { flex-direction: column; gap: 2px; padding: 6px; margin: 0 0 26px; flex: none; border-radius: 16px; } .dibujo.chico img { width: 38px; }
+.traduce { margin: 4px 0 0; color: var(--tinta-suave); font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.carta .palabra { margin: 0 0 14px; } .carta .ejemplo > div { min-width: 0; }
+.resultado { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
+.resultado div { min-width: 0; } .resultado small { display: block; font-weight: 700; color: var(--tinta-suave); }
+.resultado b { display: block; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; } .resultado span { color: var(--tinta-suave); font-weight: 700; overflow-wrap: anywhere; }
+.ayudas { display: flex; justify-content: center; gap: 18px; } .ayudas .enlace { margin: 6px 0 -6px; padding: 8px; }
+.oye { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font-weight: 800; color: var(--rojo-osc); } .oye[hidden] { display: none; }
+.oye i { flex: 1; height: 10px; border-radius: 99px; background: var(--gris); overflow: hidden; } .oye i::before { content: ''; display: block; height: 100%; width: var(--fuerza, 0%); background: var(--rojo); border-radius: 99px; transition: width .1s; }
+.aviso p { margin: 8px 0 0; } .aviso .enlace { margin: 8px 0 0; padding: 0; } .aviso .boton { margin-top: 10px; }
 .burbuja small { display: block; margin-top: 4px; font-size: .95rem; color: var(--tinta-suave); }
-.forma { margin: 0 0 10px; font-size: 1.25rem; font-weight: 800; letter-spacing: .06em; color: var(--cielo-osc); overflow-wrap: anywhere; }
+.forma { margin: 0 0 12px; padding: 8px 12px; border-radius: 14px; background: #fff4d6; font-weight: 700; overflow-wrap: anywhere; } .forma b { color: var(--oro-osc); }
+.forma span { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: .06em; }
 .avance { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .avance > b { flex: none; width: 34px; font-family: var(--titulo); font-size: 1.2rem; } .avance > div { flex: 1; min-width: 0; }
 .avance small { display: block; margin-top: 4px; color: var(--tinta-suave); font-weight: 700; }
@@ -240,6 +251,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .inicio .fila-enlaces .enlace { margin: 0; }
 .pista { margin: 0; text-align: center; color: var(--tinta-suave); font-weight: 700; font-size: .9rem; }
 .inicio .enlace { margin: 0 auto; padding: 2px 8px; font-size: .82rem; }
+@media (max-height: 700px) { .escena { margin-bottom: 8px; } .escena > img { width: 72px; } .burbuja { margin-bottom: 12px; } .dibujo.chico { margin-bottom: 12px; } .altavoz.grande { width: 60px; height: 60px; } .pregunta { margin: 4px 0 10px; }
+  .opcion { min-height: 48px; padding: 10px 14px; } .cuerpo { padding-top: 8px; padding-bottom: 12px; } .renglon { min-height: 56px; margin-bottom: 12px; } }
 @media (max-height: 640px) { .inicio .saludo img { display: none; } .inicio .saludo { padding: 8px 14px; } }
 
 .enlace.ayuda { margin: 0 0 10px; padding: 0; font-size: .9rem; }
@@ -279,9 +292,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=2"></script>
-<script src="words.js?v=2"></script>
-<script src="hoy.js?v=2"></script>
+<script src="gramatica.js?v=3"></script>
+<script src="escenas.js?v=3"></script>
+<script src="words.js?v=3"></script>
+<script src="hoy.js?v=3"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1263,20 +1277,40 @@ const dia = (d) => { const f = new Date(Date.now() - d * 864e5); return f.getFul
 const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461,483]],"mi-dia":[3,[190,35,44,40,29,8,250]],"repaso":[0,[]],"abecedario":[0,[509,232,229,245,63,904]],"sonidos-nuevos":[1,[2260,25,759,805,657,878]],"numeros":[2,[2482,205,273,500,580,768,313]],"colores":[1,[425,341,794,258,173,3062,618,166]],"repaso-sonidos":[0,[]],"orden":[1,[151,3723,704,183,147,548,745]],"decir-no":[0,[18,12,141,1201,1847,1234,2327,1363]],"mas-acciones":[2,[21,28,27,39,419,24,1811]],"unir-ideas":[2,[4,97,14,101,109,52,74]],"repaso-frases":[0,[]],"a-an":[1,[423,2475,201,281,123,429,1524,155]],"the":[0,[0,7,152,865,325,130,51,3037,6]],"plural":[1,[218,217,45,47,49,42,724,174]],"cerca-lejos":[2,[184,102,46,930,568,308,53]],"repaso-articulos":[0,[]],"como-es":[1,[66,61,70,518,252,452,56,376]],"como-estas":[1,[1825,2098,288,2080,404,297,1863,164]],"como-lo-haces":[0,[268,282,182,121,187,219,69,139,213]],"mucho-poco":[2,[117,94,104,112,60,75,1723]],"repaso-describir":[0,[]],"it-we-they":[2,[10,226,194,193,449,737,1016]],"de-quien":[6,[1752,539,579]],"me-him-us":[4,[125,36,34,33,305]],"alguien-nadie":[2,[587,851,1826,198,334,852,640]],"repaso-pronombres":[0,[]],"la-s":[6,[454,874,344]],"rutina":[1,[3145,582,502,177,275,144,2011,2395]],"doesnt":[1,[487,357,261,496,31,170,143,283]],"ahora-mismo":[9,[]],"repaso-presente":[0,[]],"preguntas-be":[2,[93,2777,230,62,781,2811,77]],"preguntas-do":[8,[2643]],"respuestas":[2,[83,3,11,2,19,79,111]],"conocer":[2,[1446,41,553,2047,191,364,311]],"repaso-preguntas":[0,[]],"was-were":[3,[2896,55,346,474,641,765]],"pasado-ed":[9,[]],"irregulares":[7,[128,176]],"did":[1,[241,32,856,793,552,360,225,37]],"repaso-pasado":[0,[]],"can-could":[3,[85,659,385,140,291,3831]],"must":[1,[88,380,158,2341,619,119,2311,1487]],"should":[1,[87,642,335,2766,1865,422,3057,234]],"permiso":[3,[135,86,215,1509,792,679]],"repaso-modales":[0,[]],"lugar":[3,[13,118,350,96,338,503]],"tiempo":[3,[3008,1545,257,1878,757,2555]],"movimiento":[2,[80,92,249,91,272,2939,99]],"antes-despues":[0,[95,82,251,189,116,221,209,1142,2810]],"repaso-lugar-tiempo":[0,[]],"mas-que":[6,[1896,2849,2974]],"more-than":[0,[847,242,71,2329,881,3076,978,345,558]],"el-mas":[1,[254,2999,253,2930,108,2060,50,333]],"igual-que":[1,[16,65,741,211,214,535,185,390]],"repaso-comparar":[0,[]],"en-orden":[0,[105,103,98,54,68,854,178,2988,127]],"if":[3,[3089,421,469,910,340,264]],"aunque":[1,[2168,122,255,864,89,363,596,207]],"opinion":[2,[412,1603,277,1779,445,361,438]],"repaso-conectores":[0,[]],"will":[3,[84,645,3411,490,1823,398]],"going-to":[2,[289,584,1782,2252,3488,435,2925]],"fechas-futuras":[2,[1689,491,441,1393,725,2672,1922]],"predicciones":[0,[1074,585,1920,772,505,2901,246,203,755]],"repaso-futuro":[0,[]],"is-made":[4,[394,443,168,180,2169]],"was-built":[6,[1601,2207,331]],"by":[0,[78,465,498,1431,586,559,764,1862,304]],"noticias":[8,[2051]],"repaso-pasiva":[0,[]],"siempre-verdad":[0,[374,1713,2903,1622,613,142,581,2663,196]],"si-puede-pasar":[0,[210,2344,820,276,2828,1750,2703,424,687]],"imaginar":[1,[652,564,2091,343,756,843,466,299]],"a-menos-que":[3,[3275,479,661,1724,3439,508]],"repaso-condicionales":[0,[]],"deducir":[1,[298,1454,171,1238,1522,2159,1284,1215]],"tuve-que":[3,[2910,2314,3400,513,2293,489]],"sugerir":[3,[601,1795,804,1141,1876,726]],"ser-capaz":[1,[76,869,2874,723,634,861,857,1877]],"repaso-modales-b":[0,[]],"phrasal-casa":[2,[3209,3206,3205,3181,3198,3191,3177]],"phrasal-movimiento":[5,[3118,3152,3141,3184]],"phrasal-personas":[2,[3166,3165,3137,3149,3151,3138,3155]],"phrasal-trabajo":[0,[3135,3214,3109,3180,3213,3186,3124,3187,3112]],"repaso-phrasal":[0,[]],"say-tell":[1,[20,239,1912,1686,1646,527,2842,1098]],"preguntas-contadas":[0,[583,703,485,783,595,1195,974,2099,946]],"ordenes-contadas":[1,[244,3431,3021,1794,693,889,2966,729]],"tiempo-contado":[6,[1184,1203,3082]],"repaso-indirecto":[0,[]],"have-done":[3,[237,107,371,159,2389,743]],"for-since":[4,[2589,1219,259,2277,541]],"had-done":[6,[1965,290,3040]],"will-have":[6,[655,1411,1303]],"repaso-perfectos":[0,[]],"habria":[5,[2895,1531,1376,2032]],"ojala":[3,[426,977,1850,2217,1977,3004]],"mezclados":[4,[2773,1297,2491,876,1895]],"formales":[5,[784,1290,2122,1882]],"repaso-condicionales-b2":[0,[]],"pasiva-modales":[3,[2228,1483,235,1706,1020,2251]],"mandar-a-hacer":[1,[2513,3893,3453,2426,3300,2065,1099,377]],"se-dice":[6,[1304,323,790]],"get-pasiva":[7,[2384,3084]],"repaso-pasiva-b2":[0,[]],"modismos-diarios":[8,[3248]],"sentimientos":[2,[2772,905,2307,983,2501,1108,1818]],"van-juntas":[9,[]],"formar-palabras":[3,[1682,1950,2480,2044,2771,1257]],"repaso-modismos":[0,[]],"contraste":[2,[3081,3268,3091,3086,3274,3264,3090]],"causa-resultado":[4,[3088,3257,3259,644,3083]],"sumar-ordenar":[4,[3261,3085,3262,3258,3263]],"proposito":[7,[3266,3265]],"repaso-conectores-b2":[0,[]],"inversion":[5,[2872,1592,58,929]],"resaltar":[6,[975,169,1913]],"enfasis":[5,[1827,862,3060,2118]],"acortar":[7,[224,3278]],"repaso-estructuras":[0,[]],"modismos-trabajo":[7,[3222,3223]],"modismos-gente":[8,[3239]],"modismos-tiempo":[8,[3219]],"frases-naturales":[9,[]],"repaso-expresiones":[0,[]],"formal":[5,[1281,2027,2001,1790]],"suavizar":[8,[1599]],"no-repetir":[6,[3269,3280,3270]],"escribir":[2,[475,2336,2042,899,3023,1103,599]],"repaso-estilo":[0,[]],"solia":[6,[3000,1951,3365]],"pasado-o-perfecto":[9,[]],"iba-a":[7,[2744,1830]],"estados":[0,[2852,59,327,3006,1380,1591,922,1708,395]],"repaso-matices":[0,[]],"conceder":[6,[3255,3271,3254]],"limites":[9,[]],"resumir":[7,[3283,3087]],"opinar":[7,[1793,1379]],"repaso-cohesion":[0,[]]};
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
+let sonando = null; // audio de Osito que se está oyendo
 let IA = null, DICT = null, vista = 'entrar', oyendo = false;
 const sinte = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 const hayVoz = () => sinte;
+/* Voz del teléfono. Chrome en Android se come o atrasa la frase si se habla justo después de cancelar:
+   por eso se espera un momento, se descarta lo que ya no toca y se reintenta una vez si no arranca. */
+let vozEn = null, turnoVoz = 0, corte = 0, frase = null;
+function elegirVoz() {
+  const vs = speechSynthesis.getVoices().filter((v) => /^en[-_]US/i.test(v.lang) && v.localService);
+  vozEn = vs.find((v) => v.default) || vs.find((v) => /Samantha|Microsoft|English/i.test(v.name)) || null;
+}
+if (sinte) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+function callarVoz() { turnoVoz++; if (sinte && (speechSynthesis.speaking || speechSynthesis.pending)) { speechSynthesis.cancel(); corte = Date.now(); } }
 function decir(txt) {
-  if (!sinte) return Promise.resolve();
+  if (!sinte || !txt) return Promise.resolve();
+  callarVoz();
+  const yo = turnoVoz;
   return new Promise((listo) => {
-    try {
-      const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 0.85; u.onend = listo; u.onerror = listo;
-      speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(listo, 20000);
-    } catch (e) { listo(); }
+    const lanzar = (intento) => {
+      if (yo !== turnoVoz) return listo();
+      try {
+        const u = new SpeechSynthesisUtterance(txt); frase = u; // guardar la referencia evita que el navegador la borre a medias
+        u.lang = 'en-US'; u.rate = 0.85; if (vozEn) u.voice = vozEn;
+        let empezo = false; u.onstart = () => { empezo = true; };
+        u.onend = listo; u.onerror = () => { if (empezo || intento || yo !== turnoVoz) listo(); };
+        speechSynthesis.resume(); speechSynthesis.speak(u);
+        if (!intento) setTimeout(() => { if (!empezo && yo === turnoVoz) { speechSynthesis.cancel(); setTimeout(() => lanzar(1), 120); } }, 2500);
+      } catch (e) { listo(); }
+    };
+    const espera = 120 - (Date.now() - corte);
+    if (espera > 0) setTimeout(() => lanzar(0), espera); else lanzar(0);
+    setTimeout(listo, 20000);
   });
 }
-/* Cuando la persona deja de hablar, el mensaje se envía solo. */
-function finDeDictado() { if (chat && chat.porVoz && !chat.ocupado && vista === 'hablar' && (chat.borrador || '').trim()) mandar(); else if (chat) chat.porVoz = false; }
 const mezclar = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const CONTR = { "i'm": 'i am', 'im': 'i am', "don't": 'do not', 'dont': 'do not', "doesn't": 'does not', 'doesnt': 'does not', "isn't": 'is not', "aren't": 'are not', "can't": 'cannot', 'cant': 'cannot', "it's": 'it is', "he's": 'he is', "she's": 'she is', "we're": 'we are', "they're": 'they are', "you're": 'you are', "what's": 'what is', "where's": 'where is', "that's": 'that is', "wasn't": 'was not', "weren't": 'were not', "didn't": 'did not', 'didnt': 'did not', "couldn't": 'could not', "shouldn't": 'should not', "won't": 'will not', 'wont': 'will not', "i'll": 'i will', "you'll": 'you will', "we'll": 'we will', "they'll": 'they will', "she'll": 'she will', "he'll": 'he will', "it'll": 'it will', "i've": 'i have', "you've": 'you have', "we've": 'we have', "they've": 'they have', "haven't": 'have not', "hasn't": 'has not', "hadn't": 'had not', "wouldn't": 'would not', "let's": 'let us', 'canceled': 'cancelled', 'favour': 'favor', 'favourite': 'favorite' };
 const limpio = (s) => s.toLowerCase().replace(/[.,!?¡¿]/g, '').replace(/’/g, "'").replace(/\s+/g, ' ').trim().split(' ').map((w) => CONTR[w] || w).join(' ').replace(/can not/g, 'cannot');
@@ -1428,6 +1462,7 @@ function avanzarDiag(ok) {
 }
 
 function finDiag() {
+  wCallar();
   const s = ses, us = CON_LECCIONES();
   let destino = us.findIndex((u, i) => s.res[i] && s.res[i].mal > 0);
   if (destino < 0) destino = s.cola.length ? s.cola[0].u : us.length - 1;
@@ -1466,14 +1501,14 @@ function empezar(i) {
 function paso() {
   const s = ses, p = s.cola[0];
   if (!p) return s.diag ? finDiag() : final();
-  if (s.libre) wCallar();
-  s.resp = null; s.estado = 'pensando';
+  wCallar(); // nada de la pregunta anterior sigue sonando
+  s.resp = null; s.estado = 'pensando'; s.ayudado = false;
   let centro = '';
   const ver = p.t === 'tip' || p.t === 'carta'; // pantallas para mirar, sin respuesta
   if (p.t === 'carta') {
-    centro = `<div class="palabra"><button class="altavoz grande" data-say="${esc(p.d[0])}" aria-label="Listen to the word">${I.voz}</button><b>${esc(p.d[0])}</b></div>
-      <div class="ejemplo">${hayVoz() ? `<button class="altavoz" data-say="${esc(p.d[2])}" aria-label="Listen to the example">${I.voz}</button>` : ''}<span>${esc(p.d[2])}</span></div>
-      <div class="significado"><b>${esc(p.d[1])}</b><span>${esc(p.d[3])}</span></div>`;
+    centro = `<div class="carta">${escena(p.wid)}
+      <div class="palabra"><button class="altavoz grande" data-say="${esc(p.d[0])}" aria-label="Listen to the word">${I.voz}</button><div><b>${esc(p.d[0])}</b><p class="traduce">${esc(p.d[1])}</p></div></div>
+      <div class="ejemplo">${hayVoz() ? `<button class="altavoz" data-say="${esc(p.d[2])}" aria-label="Listen to the example">${I.voz}</button>` : ''}<div>${esc(p.d[2])}<p class="traduce">${esc(p.d[3])}</p></div></div></div>`;
   } else if (p.t === 'tip') {
     centro = `<span class="etiqueta">New rule</span><h2 class="pregunta">${esc(tr(s.l.nombre))}</h2>
       <div class="tip"><button class="enlace ayuda" id="ayuda">Help in Spanish</button><p id="explica" hidden>${esc(p.cuerpo)}</p><div class="tabla">${p.ej.map((e) =>
@@ -1487,10 +1522,10 @@ function paso() {
       <div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en)}" aria-label="Escuchar la frase">${I.voz}</button></div></div>
       <div class="opciones">${mezclar(p.ops).map((o) => `<button class="opcion" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   } else if (p.t === 'ordena') {
-    const fichas = mezclar(p.en.split(' ').concat(p.extra || []));
+    const fichas = mezclar((p.letras ? [...p.en] : p.en.split(' ')).concat(p.extra || []));
     s.fichas = fichas; s.resp = [];
     centro = `<h2 class="pregunta">${esc(p.titulo || 'Write this in English')}</h2>
-      ${p.dicta ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en || p.resp[0])}" aria-label="Listen to the sentence">${I.voz}</button></div></div>` : `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja"><span>${esc(p.es)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>`}
+      ${p.dicta ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en || p.resp[0])}" aria-label="Listen to the sentence">${I.voz}</button></div></div>` : `<div class="escena">${p.wid != null && escena(p.wid, 'chico') || `<img src="${OSO}" alt="">`}<div class="burbuja"><span>${esc(p.es)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>`}
       <div class="renglon" id="renglon" aria-label="Tu frase"></div>
       <div class="banco" id="banco">${fichas.map((f, k) => `<button class="ficha" data-k="${k}">${esc(f)}</button>`).join('')}</div>`;
   } else if (p.t === 'pares') {
@@ -1499,8 +1534,8 @@ function paso() {
       <div class="pares">${izq.map((a, k) => `<button class="opcion" data-lado="en" data-v="${esc(a)}">${esc(a)}</button><button class="opcion" data-lado="es" data-v="${esc(der[k])}">${esc(der[k])}</button>`).join('')}</div>`;
   } else if (p.t === 'escribe') {
     centro = `<h2 class="pregunta">${esc(p.titulo || 'Write this in English')}</h2>
-      ${p.dicta ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en || p.resp[0])}" aria-label="Listen to the sentence">${I.voz}</button></div></div>` : `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja"><span>${esc(p.es)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>`}
-      ${p.forma ? `<p class="forma">${esc(p.forma)}</p>` : ''}
+      ${p.dicta ? `<div class="escena"><img src="${OSO}" alt=""><div class="burbuja" style="border:0;padding-left:0"><button class="altavoz grande" data-say="${esc(p.en || p.resp[0])}" aria-label="Listen to the sentence">${I.voz}</button></div></div>` : `<div class="escena">${p.wid != null && escena(p.wid, 'chico') || `<img src="${OSO}" alt="">`}<div class="burbuja"><span>${esc(p.es)}${p.ctx ? `<small>${esc(p.ctx)}</small>` : ''}</span></div></div>`}
+      ${p.forma ? `<p class="forma"><b>Hint:</b> ${esc(p.pista)}<span id="forma">${esc(p.forma)}</span></p>` : ''}
       <label for="campo" class="etiqueta">Your answer</label>
       <input class="campo" id="campo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in English">`;
   }
@@ -1511,7 +1546,7 @@ function paso() {
       ${s.diag || s.libre ? '' : `<span class="dato vidas">${I.corazon}${s.vidas}</span>`}
     </div>
     <main class="cuerpo">${s.diag ? '<span class="etiqueta">Level test</span>' : s.libre ? `<span class="etiqueta">${esc(p.t === 'carta' ? 'New word' : p.etiqueta || s.etiqueta)}</span>` : ''}${centro}</main>
-    <footer class="pie" id="pie"><button class="boton ${ver ? '' : 'verde'}" id="accion" ${ver ? '' : 'disabled'}>${ver ? 'Got it' : 'Check'}</button></footer>`;
+    <footer class="pie" id="pie"><button class="boton ${ver ? '' : 'verde'}" id="accion" ${ver ? '' : 'disabled'}>${ver ? 'Got it' : 'Check'}</button>${s.libre && p.wid != null && !ver ? `<div class="ayudas">${p.forma ? '<button class="enlace" id="mas-ayuda">More help</button>' : ''}<button class="enlace" id="nose">I don't know yet</button></div>` : ''}</footer>`;
 
   const accion = app.querySelector('#accion');
   app.querySelector('#salir').onclick = s.diag ? finDiag : volver;
@@ -1519,6 +1554,9 @@ function paso() {
   if (s.libre && (p.t === 'carta' || p.t === 'escucha' || p.dicta || p.dice)) suena(p, p.t === 'carta' ? p.d[0] : p.en || p.dice || p.resp[0]);
   const ayuda = app.querySelector('#ayuda');
   if (ayuda) ayuda.onclick = () => { app.querySelector('#explica').hidden = false; ayuda.hidden = true; };
+  const nose = app.querySelector('#nose'), mas = app.querySelector('#mas-ayuda');
+  if (nose) nose.onclick = () => avanzarLibre(false, true);
+  if (mas) mas.onclick = () => { s.ayudado = true; app.querySelector('#forma').textContent = p.masForma; mas.hidden = true; wSonar(p.wid); };
   accion.onclick = () => (ver ? avanzar(true, true) : comprobar());
 
   if (p.t === 'elige' || p.t === 'escucha') {
@@ -1548,7 +1586,7 @@ function paso() {
       const en = b.dataset.lado === 'en' ? b : sel, es = b.dataset.lado === 'es' ? b : sel;
       const ok = p.pares.some((x) => x[0] === en.dataset.v && x[1] === es.dataset.v);
       sel.classList.remove('elegida');
-      if (ok) { en.classList.add('bien'); es.classList.add('bien'); faltan--; if (!faltan) veredicto(tropiezos === 0, '', true); }
+      if (ok) { en.classList.add('bien'); es.classList.add('bien'); faltan--; if (!faltan) veredicto(tropiezos === 0, null, true); }
       else { tropiezos++; const a = sel; [a, b].forEach((x) => x.classList.add('mal')); setTimeout(() => [a, b].forEach((x) => x.classList.remove('mal')), 500); }
       sel = null;
     });
@@ -1563,34 +1601,51 @@ function paso() {
 /* Las palabras del banco suenan con su audio; las frases, con la voz del teléfono. */
 function suena(p, texto) { if (p.wid != null && W.datos && texto === W.datos[p.wid][0]) wSonar(p.wid); else decir(texto); }
 
-function comprobar() {
-  const s = ses, p = s.cola[0];
-  let ok = false, buena = '';
-  if (p.t === 'elige' || p.t === 'escucha') {
-    ok = s.resp === p.ok; buena = p.t === "escucha" && p.en !== p.ok ? p.en + " = " + p.ok : p.ok;
-    app.querySelectorAll('.opcion').forEach((b) => { if (b.dataset.v === p.ok) b.classList.add('bien'); else if (b.dataset.v === s.resp) b.classList.add('mal'); b.classList.remove('elegida'); });
-    if (ok && p.say) suena(p, p.say);
-  } else if (p.t === 'ordena') {
-    ok = limpio(s.resp.map((k) => s.fichas[k]).join(' ')) === limpio(p.en); buena = p.en; if (ok) suena(p, p.en);
-  } else if (p.t === 'escribe') {
-    ok = p.resp.map(limpio).includes(limpio(s.resp || '')); buena = p.resp[0]; app.querySelector('#campo').disabled = true; if (ok) suena(p, p.resp[0]);
+/* La frase completa de cada pregunta, para mostrarla y oírla después de responder: { en, es, di }. */
+function resultadoDe(p) {
+  if (p.wid != null && W.datos) { const d = W.datos[p.wid]; return p.frase ? { en: d[2], es: d[3] } : { en: d[0], es: d[1] }; }
+  if (p.t === 'ordena') return { en: p.en, es: p.es || '' };
+  if (p.t === 'escribe') return { en: p.resp[0], es: p.es || '' };
+  if (p.t === 'escucha') return { en: p.en, es: p.ok === p.en ? '' : p.ok };
+  if (p.t !== 'elige') return null;
+  if (p.q.includes('___')) {
+    const en = p.q.replace(/^Completa: /, '').replace(/^¿[^?]*\?\s*/, '').replace(/ \([^)]*\)\s*$/, '').replace('___', p.ok);
+    return { en, es: '', di: / - /.test(en) && p.say ? p.say : en.replace(/— /g, '') };
   }
-  veredicto(ok, buena, false);
+  if (p.dice) return { en: p.dice, es: p.ok };
+  const es = (p.q.match(/(?:se dice|you say) «(.+)»/) || [])[1] || '';
+  return p.say && p.say !== p.ok ? { en: p.say, es: p.ok } : { en: p.ok, es };
 }
 
-function veredicto(ok, buena, sinCastigo) {
-  const s = ses;
+function comprobar() {
+  const s = ses, p = s.cola[0];
+  let ok = false;
+  if (p.t === 'elige' || p.t === 'escucha') {
+    ok = s.resp === p.ok;
+    app.querySelectorAll('.opcion').forEach((b) => { if (b.dataset.v === p.ok) b.classList.add('bien'); else if (b.dataset.v === s.resp) b.classList.add('mal'); b.classList.remove('elegida'); });
+  } else if (p.t === 'ordena') {
+    const dada = s.resp.map((k) => s.fichas[k]);
+    ok = p.letras ? dada.join('') === p.en : limpio(dada.join(' ')) === limpio(p.en);
+  } else if (p.t === 'escribe') {
+    ok = p.resp.map(limpio).includes(limpio(s.resp || '')); app.querySelector('#campo').disabled = true;
+  }
+  veredicto(ok, resultadoDe(p), false);
+}
+
+function veredicto(ok, r, sinCastigo) {
+  const s = ses, p = s.cola[0];
   s.estado = 'visto';
   const pie = app.querySelector('#pie');
   pie.hidden = false;
   const fallo = !ok && !sinCastigo;
   if (fallo && !s.diag && !s.libre) s.vidas--;
   pie.className = 'pie ' + (fallo ? 'mal' : 'bien');
-  const frases = ['Great job!', 'Correct!', 'Well done!', 'Nice!'];
+  const frases = ['Great job!', 'Correct!', 'Well done!', 'Nice!'], suenaR = r && (hayVoz() || (p.wid != null && !p.frase));
   pie.innerHTML = `<p class="veredicto">${fallo ? (s.diag ? 'Not yet.' : 'Almost. We will review it at the end.') : frases[s.hechos % frases.length]}</p>
-    ${fallo && buena ? `<p class="correcta">Correct answer: ${esc(buena)}</p>` : ''}
+    ${r ? `<div class="resultado">${suenaR ? `<button class="altavoz" id="otra-vez" aria-label="Listen again">${I.voz}</button>` : ''}<div><small>${[fallo ? 'Correct answer' : '', suenaR ? 'Listen again' : ''].filter(Boolean).join(' · ')}</small><b>${esc(r.en)}</b>${r.es ? `<span>${esc(r.es)}</span>` : ''}</div></div>` : ''}
     <button class="boton ${fallo ? 'peligro' : 'verde'}" id="seguir">Continue</button>`;
-  const oso = app.querySelector('.escena img');
+  if (suenaR) { const oir = () => suena(p, r.di || r.en); pie.querySelector('#otra-vez').onclick = oir; oir(); } // siempre suena, bien o mal
+  const oso = app.querySelector('.escena > img');
   if (oso) oso.classList.add(fallo ? 'tiembla' : 'salta');
   const v = app.querySelector('.vidas'); if (v) v.innerHTML = I.corazon + s.vidas;
   const seguir = pie.querySelector('#seguir');
@@ -1609,6 +1664,7 @@ function avanzar(ok, esTip) {
 }
 
 function sinVidas() {
+  wCallar();
   app.innerHTML = `<main class="cuerpo final">
       <img src="${OSO}" alt="" style="animation:none;filter:grayscale(.4)">
       <h2>No hearts left</h2>
@@ -1621,6 +1677,7 @@ function sinVidas() {
 }
 
 function final() {
+  wCallar();
   const s = ses, nueva = !est.hechas[s.l.id];
   const preguntas = s.total - s.tips; verU = null;
   const precision = Math.round(s.primeras / preguntas * 100);
@@ -1671,7 +1728,36 @@ const TEMAS = [
   { id: 'dia', nombre: 'Your day', guia: 'qué tienes y qué quieres hoy: trabajo, tiempo, comida', en: 'Good morning! Do you have work today?', es: '¡Buenos días! ¿Tienes trabajo hoy?' }
 ];
 let chat = null;
-function nuevoChat(k) { const t = TEMAS[k]; chat = { k, msgs: [{ de: 'oso', en: t.en, es: t.es }], ocupado: false, borrador: '', error: '' }; }
+function nuevoChat(k) { const t = TEMAS[k]; chat = { k, msgs: [{ de: 'oso', en: t.en, es: t.es }], ocupado: false, borrador: '', error: '', aviso: null, pendiente: null }; }
+
+/* Problemas del micrófono: siempre se explican en pantalla, con la ayuda en español. El botón nunca desaparece. */
+const AVISOS_MIC = {
+  bloqueado: ['The microphone is blocked. Allow it and tap the microphone again.', 'El navegador tiene bloqueado el micrófono. 1) Toca el ícono a la izquierda de la dirección web. 2) Entra en Permisos y activa Micrófono. 3) Vuelve a tocar el botón rosado. Si no aparece ahí: Ajustes del teléfono, Aplicaciones, Chrome, Permisos, Micrófono, Permitir.'],
+  preguntar: ['I need your microphone. Tap it again and choose Allow.', 'Toca otra vez el micrófono y, cuando el teléfono pregunte, elige Permitir.'],
+  ocupado: ['Another app is using the microphone. Close it and try again.', 'Otra aplicación está usando el micrófono (una llamada o una grabadora). Ciérrala e intenta otra vez.'],
+  sin_microfono: ['I cannot find a microphone.', 'No encuentro un micrófono en este equipo. Si usas audífonos, desconéctalos e intenta otra vez.'],
+  navegador: ['This browser cannot record your voice. Open Osito English in Chrome.', 'Este navegador no puede grabar tu voz. Copia la dirección y ábrela directamente en Chrome.'],
+  sin_voz: ['I did not hear you. Tap the microphone and speak close to the phone.', 'No escuché tu voz. Toca el micrófono, habla cerca del teléfono y toca el botón rojo al terminar.'],
+  otro: ['The microphone did not start. Try again.', 'El micrófono no arrancó. Recarga la página e intenta otra vez.']
+};
+async function fallaMic(codigo, detalle) {
+  const c = chat; if (!c) return;
+  if (codigo === 'not_granted') {
+    codigo = 'bloqueado';
+    try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'prompt') codigo = 'preguntar'; } catch (e) {}
+  }
+  const a = AVISOS_MIC[codigo] || AVISOS_MIC.otro;
+  c.aviso = { en: a[0], es: a[1] + (detalle ? ` (${detalle})` : '') };
+  if (chat === c && vista === 'hablar') hablar();
+}
+function abrirMic() {
+  const c = chat;
+  if (c.ocupado || oyendo) return;
+  if (c.aviso || c.error) { c.aviso = null; c.error = ''; c.pendiente = null; hablar(); }
+  if (!DICT) return fallaMic('navegador');
+  const t = app.querySelector('#texto'); if (t) t.placeholder = 'Allow the microphone…';
+  DICT.start().catch((e) => fallaMic(e && e.code, e && e.detalle));
+}
 
 function hablar() {
   ses = null; vista = 'hablar';
@@ -1689,45 +1775,47 @@ function hablar() {
           ? `<div class="msj yo">${esc(m.t)}</div>${m.tip || m.pron ? `<div class="consejo">${m.tip ? `<b>Better:</b> ${esc(m.tip)}` : ''}${m.tip && m.pron ? '<br>' : ''}${m.pron ? `<b>Pronunciation:</b> ${esc(m.pron)}` : ''}</div>` : ''}`
           : `<div class="msj oso">${hayVoz() ? `<button class="altavoz" data-say="${esc(m.en)}" aria-label="Escuchar a Osito">${I.voz}</button>` : ''}<div>${esc(m.en)}${m.es ? `<small hidden>${esc(m.es)}</small><button class="enlace ver-trad">Translate</button>` : ''}</div></div>`).join('')}
         ${c.ocupado ? '<div class="msj oso"><div>Osito is thinking…</div></div>' : ''}
-        ${c.error ? `<div class="aviso">${esc(c.error)}</div>` : ''}
+        ${c.error ? `<div class="aviso">${esc(c.error)}${c.pendiente ? '<button class="boton chico" id="reenviar">Send again</button>' : ''}</div>` : ''}
+        ${c.aviso ? `<div class="aviso" role="alert">${esc(c.aviso.en)}<button class="enlace" id="ayuda">Help in Spanish</button><p hidden>${esc(c.aviso.es)}</p></div>` : ''}
       </div>
     </main>
-    <footer class="pie"><div class="entrada">
-      ${DICT ? `<button class="redondo mic ${oyendo ? 'oyendo' : ''}" id="mic" aria-label="${oyendo ? 'Dejar de escuchar' : 'Hablar por el micrófono'}">${I.mic}</button>` : ''}
-      <input class="campo" id="texto" autocomplete="off" placeholder="${oyendo ? 'Listening…' : DICT ? 'Speak or type in English' : 'Type in English'}" aria-label="Tu mensaje" ${IA ? '' : 'disabled'}>
+    <footer class="pie"><div class="oye" id="oye" role="status" ${oyendo ? '' : 'hidden'}>Listening… tap red to finish<i></i></div><div class="entrada">
+      ${IA ? `<button class="redondo mic ${oyendo ? 'oyendo' : ''}" id="mic" aria-label="Speak" ${c.ocupado ? 'disabled' : ''}>${I.mic}</button>` : ''}
+      <input class="campo" id="texto" autocomplete="off" placeholder="${oyendo ? 'Listening…' : 'Speak or type in English'}" aria-label="Tu mensaje" ${IA ? '' : 'disabled'}>
       <button class="redondo" id="mandar" aria-label="Enviar" ${IA && !c.ocupado ? '' : 'disabled'}>${I.enviar}</button>
     </div></footer>`;
   const texto = app.querySelector('#texto'), hilo = app.querySelector('#hilo');
   texto.value = c.borrador;
   hilo.scrollTop = hilo.scrollHeight;
   texto.oninput = () => { c.borrador = texto.value; };
-  app.querySelector('#salir').onclick = () => { if (DICT && oyendo) DICT.stop().catch(() => {}); volver(); };
-  app.querySelectorAll('.tema').forEach((b) => b.onclick = () => { if (!c.ocupado) { nuevoChat(+b.dataset.k); hablar(); } });
+  app.querySelector('#salir').onclick = () => { if (DICT) DICT.cancelar(); volver(); };
+  app.querySelectorAll('.tema').forEach((b) => b.onclick = () => { if (!c.ocupado) { if (DICT) DICT.cancelar(); nuevoChat(+b.dataset.k); hablar(); } });
   app.querySelectorAll('[data-say]').forEach((b) => b.onclick = () => decir(b.dataset.say));
   app.querySelectorAll('.ver-trad').forEach((b) => b.onclick = () => { b.previousElementSibling.hidden = false; b.hidden = true; });
   app.querySelector('#mandar').onclick = () => mandar();
   const osos = c.msgs.filter((m) => m.de === 'oso');
   app.querySelectorAll('.msj.oso [data-say]').forEach((b, i) => b.onclick = () => sonar(osos[i] && osos[i].audio, b.dataset.say));
   const mic = app.querySelector('#mic');
-  if (mic) mic.onclick = () => {
-    if (oyendo) { DICT.stop().catch(() => {}); return; }
-    c.porVoz = true;
-    DICT.start().catch((e) => { c.porVoz = false; if (e && e.code === 'not_granted') { DICT = null; hablar(); } });
-  };
+  if (mic) mic.onclick = () => (oyendo ? DICT.stop() : abrirMic());
+  const ayuda = app.querySelector('#ayuda'), otra = app.querySelector('#reenviar');
+  if (ayuda) ayuda.onclick = () => { ayuda.nextElementSibling.hidden = false; ayuda.hidden = true; hilo.scrollTop = hilo.scrollHeight; };
+  if (otra) otra.onclick = () => mandar(c.pendiente);
 }
 
 async function mandar(audio) {
   const c = chat, t = audio ? '' : (c.borrador || '').trim();
   if ((!t && !audio) || !IA || c.ocupado) return;
-  const porVoz = !!audio; c.porVoz = false;
+  const porVoz = !!audio;
   const mio = { de: 'yo', t: audio ? '…' : t };
   const previos = c.msgs.slice();
-  c.msgs.push(mio); if (!audio) c.borrador = ''; c.ocupado = true; c.error = '';
+  c.msgs.push(mio); if (!audio) c.borrador = ''; c.ocupado = true; c.error = ''; c.aviso = null; c.pendiente = null;
   hablar();
   try {
     const unidad = Math.max(1, UNIDADES.filter((u) => abierta(u)).length);
     const mensajes = (audio ? previos : c.msgs).map((m) => ({ de: m.de, t: m.de === 'yo' ? m.t : m.en }));
-    const { data, error } = await sb.functions.invoke('osito', { body: { tema: TEMAS[c.k].id, unidad, voz: true, audio: audio || undefined, mensajes } });
+    const { data, error } = await Promise.race([
+      sb.functions.invoke('osito', { body: { tema: TEMAS[c.k].id, unidad, voz: true, audio: audio || undefined, mensajes } }),
+      new Promise((_, no) => setTimeout(() => no({ code: 'lento' }), 45000))]);
     if (error) { let motivo = ''; try { motivo = (await error.context.json()).error; } catch (e2) {} throw { code: motivo || 'red' }; }
     const r = data;
     if (!r || typeof r.en !== 'string') throw new Error('formato');
@@ -1740,16 +1828,18 @@ async function mandar(audio) {
     c.ocupado = false;
     if (vista === 'hablar') hablar();
     // Conversación de voz: cuando Osito termina de hablar, el micrófono se abre otra vez.
-    sonar(r.audio, r.en).then(() => { if (porVoz && DICT && chat === c && vista === 'hablar' && !oyendo && !c.ocupado) { c.porVoz = true; DICT.start().catch(() => { c.porVoz = false; }); } });
+    sonar(r.audio, r.en).then(() => { if (porVoz && chat === c && vista === 'hablar') abrirMic(); });
     return;
   } catch (e) {
-    c.msgs.pop(); if (!audio) c.borrador = t;
+    c.msgs.pop(); if (audio) { if (!e || e.code !== 'audio') c.pendiente = audio; } else c.borrador = t;
     const MOTIVOS = {
       limite_diario: 'You used your 60 messages today. See you tomorrow!',
       descanso: 'Osito needs a break. Try again in a minute.',
       no_permitido: 'Your email is not on the Osito English list.',
       falta_clave: 'The conversation is not set up on the server yet.',
       audio: 'Osito could not hear you. Try again, a little louder.',
+      sin_sesion: 'Your session ended. Close the app, open it and sign in again.',
+      lento: 'Osito is taking too long. Try again.',
       red: 'No connection. Check your internet and try again.' };
     c.error = MOTIVOS[e && e.code] || 'Osito could not answer. Try again.';
   }
@@ -1759,10 +1849,12 @@ async function mandar(audio) {
 
 /* Micrófono: graba tu voz y se la envía a Gemini, que te escucha de verdad (palabras y pronunciación). */
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
-  let grab = null, flujo = null, ctxAudio = null, vigia = null;
+  let grab = null, flujo = null, ctxAudio = null, vigia = null, pidiendo = 0;
   const pintarMic = () => {
-    const m = app.querySelector('#mic'); if (m) m.classList.toggle('oyendo', oyendo);
-    const c = vista === 'hablar' ? app.querySelector('#texto') : null; if (c) c.placeholder = oyendo ? 'Listening…' : 'Speak or type in English';
+    if (vista !== 'hablar') return;
+    const m = app.querySelector('#mic'), o = app.querySelector('#oye'), t = app.querySelector('#texto');
+    if (m) m.classList.toggle('oyendo', oyendo); if (o) o.hidden = !oyendo;
+    if (t) t.placeholder = oyendo ? 'Listening…' : 'Speak or type in English';
   };
   const soltar = () => {
     clearInterval(vigia); vigia = null;
@@ -1772,45 +1864,63 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
   const parar = () => { if (grab && grab.state !== 'inactive') grab.stop(); };
   DICT = {
     start: async () => {
-      if (grab) return;
-      if (sonando) { sonando.pause(); sonando = null; }
-      try { flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-      catch (e) { throw { code: e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'not_granted' : 'sin_microfono' }; }
-      const trozos = [], r = new MediaRecorder(flujo); grab = r; r.hablo = false;
+      if (grab || pidiendo) return;
+      wCallar();
+      const pedido = pidiendo = Date.now();
+      let f = null;
+      try { f = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      catch (e) {
+        const n = (e && e.name) || '';
+        throw { code: /NotAllowed|Security/.test(n) ? 'not_granted' : /NotFound|Overconstrained/.test(n) ? 'sin_microfono' : /NotReadable|Abort/.test(n) ? 'ocupado' : 'otro', detalle: n };
+      } finally { if (pidiendo === pedido) pidiendo = 0; }
+      if (vista !== 'hablar') { f.getTracks().forEach((p) => p.stop()); return; } // salió de la pantalla mientras daba permiso
+      flujo = f;
+      const trozos = []; let r;
+      try { r = new MediaRecorder(flujo, { audioBitsPerSecond: 32000 }); } catch (e) { soltar(); throw { code: 'otro', detalle: e && e.name }; }
+      grab = r; r.hablo = false; r.cancelado = false;
       r.ondataavailable = (e) => { if (e.data && e.data.size) trozos.push(e.data); };
       r.onstop = async () => {
-        const tipo = r.mimeType || 'audio/webm', hablo = r.hablo;
+        const tipo = r.mimeType || 'audio/webm';
         grab = null; oyendo = false; soltar(); pintarMic();
-        if (!hablo || vista !== 'hablar' || !chat) { if (chat) chat.porVoz = false; return; }
+        if (r.cancelado || vista !== 'hablar' || !chat) return;
         const blob = new Blob(trozos, { type: tipo });
-        const data = await new Promise((ok) => { const f = new FileReader(); f.onloadend = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => ok(''); f.readAsDataURL(blob); });
+        if (!r.hablo || blob.size < 800) return fallaMic('sin_voz');
+        const data = await new Promise((ok) => { const l = new FileReader(); l.onloadend = () => ok(String(l.result).split(',')[1] || ''); l.onerror = () => ok(''); l.readAsDataURL(blob); });
         const mime = tipo.includes('webm') ? 'audio/webm' : tipo.includes('ogg') ? 'audio/ogg' : tipo.includes('mp4') ? 'audio/m4a' : tipo.split(';')[0];
-        if (data) mandar({ mime, data });
+        if (data) mandar({ mime, data }); else fallaMic('otro');
       };
-      r.start(); oyendo = true; pintarMic();
-      // Corta solo: 1,6 s de silencio después de hablar, 8 s si nadie habla, 30 s como máximo.
-      const t0 = Date.now(); let ultimaVoz = 0;
+      try { r.start(); } catch (e) { grab = null; soltar(); throw { code: 'otro', detalle: e && e.name }; }
+      oyendo = true; pintarMic();
+      // Corta solo: 1,8 s de silencio después de hablar, 10 s si nadie habla, 30 s como máximo. Tocar el botón rojo siempre envía.
+      const t0 = Date.now(); let ultimaVoz = 0, piso = 0.02, medidor = null;
       try {
         ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctxAudio.state !== 'running') ctxAudio.resume().catch(() => {});
         const an = ctxAudio.createAnalyser(); an.fftSize = 1024;
-        ctxAudio.createMediaStreamSource(flujo).connect(an);
-        const buf = new Uint8Array(an.fftSize);
-        vigia = setInterval(() => {
-          an.getByteTimeDomainData(buf);
-          let s = 0; for (const v of buf) s += (v - 128) * (v - 128);
-          const fuerza = Math.sqrt(s / buf.length) / 128, ahora = Date.now();
-          if (fuerza > 0.04) { ultimaVoz = ahora; r.hablo = true; }
-          if ((r.hablo && ahora - ultimaVoz > 1600) || (!r.hablo && ahora - t0 > 8000) || ahora - t0 > 30000) parar();
-        }, 120);
-      } catch (e) { r.hablo = true; setTimeout(parar, 15000); }
+        ctxAudio.createMediaStreamSource(flujo).connect(an); medidor = an;
+      } catch (e) {}
+      const buf = new Uint8Array(1024);
+      vigia = setInterval(() => {
+        const ahora = Date.now();
+        // Si el teléfono no deja medir el volumen, se graba igual y la persona toca para terminar.
+        if (!medidor || !ctxAudio || ctxAudio.state !== 'running') { if (ahora - t0 > 1500) r.hablo = true; if (ahora - t0 > 20000) parar(); return; }
+        medidor.getByteTimeDomainData(buf);
+        let s = 0; for (const v of buf) s += (v - 128) * (v - 128);
+        const fuerza = Math.sqrt(s / buf.length) / 128;
+        piso = Math.min(piso * 1.004, Math.max(fuerza, 0.002)); // ruido de fondo del lugar
+        if (fuerza > Math.max(0.015, piso * 2.5)) { ultimaVoz = ahora; r.hablo = true; }
+        const o = app.querySelector('#oye'); if (o) o.style.setProperty('--fuerza', Math.min(100, fuerza * 500) + '%');
+        if ((ultimaVoz && ahora - ultimaVoz > 1800) || (!r.hablo && ahora - t0 > 10000) || ahora - t0 > 30000) parar();
+      }, 120);
     },
-    // Tocar el micrófono para parar cuenta como "ya hablé".
-    stop: async () => { if (grab) grab.hablo = true; parar(); } };
+    stop: () => { if (grab) grab.hablo = true; parar(); }, // tocar para terminar cuenta como "ya hablé"
+    cancelar: () => { if (grab) { grab.cancelado = true; parar(); } }
+  };
 }
 
 /* Reproduce la voz de Gemini. Si no llegó audio o no se puede tocar, lee el texto con la voz del teléfono. */
-let sonando = null;
 function sonar(audio, texto) {
+  wCallar();
   if (!audio || !audio.data) return decir(texto);
   return new Promise((listo) => {
     const respaldo = () => { decir(texto).then(listo); };
@@ -1826,7 +1936,6 @@ function sonar(audio, texto) {
         h.setUint16(32, 2, true); h.setUint16(34, 16, true); txt(36, 'data'); h.setUint32(40, bytes.length, true);
         partes = [h.buffer, bytes]; mime = 'audio/wav';
       }
-      if (sonando) sonando.pause();
       const url = URL.createObjectURL(new Blob(partes, { type: mime.split(';')[0] })), a = new Audio(url);
       sonando = a;
       a.onended = () => { URL.revokeObjectURL(url); if (sonando === a) sonando = null; listo(); };
