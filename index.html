@@ -291,6 +291,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .redondo.mic { background: var(--mejilla-osc); box-shadow: 0 4px 0 #b9435c; }
 .redondo.mic.oyendo { background: var(--rojo); box-shadow: 0 4px 0 var(--rojo-osc); animation: latir 1s ease-in-out infinite; }
 
+.version { font-family: var(--texto); font-size: .75rem; font-weight: 700; color: var(--tinta-suave); }
 /* Stories */
 .dibujo.foto.corto img { width: 24vh; }
 .con-es > .etiqueta, .con-es > .pregunta { display: none; } .con-es .lineas { gap: 4px; } .con-es .linea { padding: 5px 12px; font-size: 1rem; line-height: 1.2; } .con-es .linea small { font-size: .85rem; }
@@ -319,12 +320,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=12"></script>
-<script src="escenas.js?v=12"></script>
-<script src="words.js?v=12"></script>
-<script src="hoy.js?v=12"></script>
-<script src="dialogos.js?v=12"></script>
-<script src="historias.js?v=12"></script>
+<script src="gramatica.js?v=13"></script>
+<script src="escenas.js?v=13"></script>
+<script src="words.js?v=13"></script>
+<script src="hoy.js?v=13"></script>
+<script src="dialogos.js?v=13"></script>
+<script src="historias.js?v=13"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1307,11 +1308,13 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '12';
+const VERSION = '13';
 let nuevaVersion = '';
 function actualizar() {
-  if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
-  location.replace(location.pathname + '?v=' + nuevaVersion);
+  if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=')) return;
+  // Si aun así llega una copia vieja, se reintenta como mucho una vez por minuto, siempre con una dirección nueva.
+  const destino = `?v=${nuevaVersion}&m=${Math.floor(Date.now() / 60000)}`;
+  if (location.search !== destino) location.replace(location.pathname + destino);
 }
 function mirarVersion() {
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
@@ -1408,7 +1411,7 @@ function inicio() {
   app.innerHTML = `
     <header class="cabecera">
       <img src="${CARA}" alt="">
-      <h1>Osito English</h1>
+      <h1>Osito English <small class="version">v${VERSION}</small></h1>
       <span class="dato racha" title="Días seguidos">${I.fuego}${racha}</span>
       <span class="dato xp" title="Puntos">${I.estrella}${est.xp}</span>
     </header>
