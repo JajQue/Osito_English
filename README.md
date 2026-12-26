@@ -44,6 +44,10 @@ Curso completo de A1 a C1: 29 unidades, 144 lecciones, 1031 palabras y expresion
 - **Cambiar la voz de Osito:** secretos `GEMINI_TTS_MODEL` (por defecto `gemini-3.8-flash-tts`, con `gemini-3.8-flash-lite-tts` de respaldo) y `GEMINI_VOZ` (por defecto `Kore`).
 - **Publicar cambios:** la página se sirve con GitHub Pages desde la rama `main`; al subir cambios se actualiza sola.
 
+## Copias de seguridad
+
+Con cada cambio importante se crea una rama `copia-AAAA-MM-DD` con la versión publicada ese día. Para volver a una, se restaura `main` desde esa rama. Estas copias guardan la app, no el progreso de las personas: ese está en Supabase y no debe subirse aquí porque el repositorio es público.
+
 ## Seguridad
 
 No subir nunca claves secretas a este repositorio. La clave pública de Supabase que aparece en `index.html` es pública por diseño: los datos los protegen las reglas del servidor.
