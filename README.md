@@ -14,8 +14,7 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 | `gramatica.js` | 575 frases para repasar los 115 temas de gramática. |
 | `words.json` | 4054 palabras: palabra, traducción, ejemplo, traducción del ejemplo, grupo, unidad y orden. |
 | `audio/` | Un audio por palabra; el nombre es la posición de la palabra en `words.json`. |
-| `escenas.js` y `emoji/` | Dibujos de la frase de ejemplo de las 500 palabras de A1 (Fluent Emoji 3D de Microsoft, licencia MIT). |
-| `escenas/` | Ilustraciones estilo anime, una por oración de ejemplo (creadas con Gemini). Por ahora, las palabras de las unidades 1 y 8 de A1; el nombre es la posición de la palabra. |
+| `escenas.js` y `escenas/` | Ilustraciones estilo anime, una por oración de ejemplo, para las 500 palabras de A1 (creadas con Gemini). El nombre es la posición de la palabra en `words.json`. |
 | `vendor/supabase.js` | Librería de Supabase (versión 2.119.2), incluida para no depender de otro sitio. |
 | `supabase/migrations/` | Tablas y reglas de seguridad de la base de datos. |
 | `supabase/functions/osito/` | Función del servidor que conversa con Gemini. |
