@@ -1284,7 +1284,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 const VERSION = '6';
 let nuevaVersion = '';
 function actualizar() {
-  if (!nuevaVersion || !['inicio', 'hoy', 'entrar'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
+  if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=') || location.search === '?v=' + nuevaVersion) return;
   location.replace(location.pathname + '?v=' + nuevaVersion);
 }
 function mirarVersion() {
