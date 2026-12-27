@@ -42,8 +42,11 @@ function hAbierta(h) {
   const u = UNIDADES[h.u], n = HISTORIAS.filter((x) => x.u === h.u).indexOf(h) + 1, listas = u.lecciones.filter((l) => est.hechas[l.id]).length;
   return !!hHechas()[h.id] || listas >= Math.min(n + 1, u.lecciones.length);
 }
-/* La historia de hoy: la primera sin hacer de las unidades cercanas a la actual. */
-const hPendiente = () => HISTORIAS.find((h) => h.u >= unidadActual() - 3 && !hHechas()[h.id] && hAbierta(h)) || null;
+/* La historia de hoy: la primera sin hacer de las unidades cercanas a la actual. En A1, si ya se hicieron todas, vuelve la menos practicada. */
+function hPendiente() {
+  const l = HISTORIAS.filter((h) => h.u >= unidadActual() - 3 && hAbierta(h)), n = (h) => hHechas()[h.id] || 0;
+  return l.find((h) => !n(h)) || (enA1() && l.length ? l.reduce((a, h) => (n(h) < n(a) ? h : a)) : null);
+}
 
 let H = null; // historia en curso: { h, paso, i, vistas, bien, dudas }
 let verH = null, desdeLista = false;
@@ -55,7 +58,7 @@ function historias() {
   const us = [...new Set(HISTORIAS.map((h) => h.u))].filter((u) => abierta(UNIDADES[u]));
   if (verH === null || !us.includes(verH)) verH = us[us.length - 1];
   const u = UNIDADES[verH], k = us.indexOf(verH);
-  app.innerHTML = barraTitulo('Stories') + `<main class="cuerpo">
+  app.innerHTML = barraTitulo(enA1() ? 'Shadowing' : 'Stories') + `<main class="cuerpo">
       <div class="pager"><button class="flecha" id="antes" aria-label="Previous unit" ${k > 0 ? '' : 'disabled'}>${I.izq}</button>
         <section class="unidad"><b>${u.nivel} · Unit ${u.num || verH + 1}</b><span>${esc(tr(u.nombre || u.n))}</span></section>
         <button class="flecha" id="despues" aria-label="Next unit" ${k < us.length - 1 ? '' : 'disabled'}>${I.der}</button></div>
@@ -172,7 +175,7 @@ function hPintar() {
   if (!H || vista !== 'leer') return;
   const h = H.h, f = h.f[H.i], r = H.res, vis = f[0].split(' ');
   const dice = !r ? '' : r.pasa ? (r.n === r.de ? 'Perfect!' : 'Great! Almost every word.') : r.n ? 'Good try. Listen to the red words and say it again.' : 'I heard something different. Listen and try again.';
-  app.innerHTML = hTope(50 + H.i / h.f.length * 50) + `<main class="cuerpo"><span class="etiqueta">Say it · ${H.i + 1} of ${h.f.length}</span><h2 class="pregunta">Listen and repeat</h2>${r || H.aviso ? '' : `<div class="dibujo foto corto"><img src="escenas/${h.pic}.webp" alt=""></div>`}
+  app.innerHTML = hTope(50 + H.i / h.f.length * 50) + `<main class="cuerpo"><span class="etiqueta">Say it · ${H.i + 1} of ${h.f.length}</span><h2 class="pregunta">Shadowing: listen and repeat</h2>${r || H.aviso ? '' : `<div class="dibujo foto corto"><img src="escenas/${h.pic}.webp" alt=""></div>`}
       <div class="decir">${vis.map((w, k) => `<span class="${r ? (r.ok[k] ? 'si' : 'no') : ''}">${esc(w)}</span>`).join(' ')}<small ${H.es ? '' : 'hidden'}>${esc(f[1])}</small></div>
       <div class="mandos"><button class="tema" id="oir">${I.voz} Osito</button>${H.voz ? `<button class="tema" id="yo">${I.voz} You</button>` : ''}${hBotonLento()}</div>
       ${H.ocupado ? '<p class="pista">Osito is listening to your voice…</p>' : ''}
@@ -229,7 +232,7 @@ function hOtra() {
 function hFin() { // 5. Final: lo que conviene repetir
   wCallar(); if (H.voz) URL.revokeObjectURL(H.voz);
   const h = H.h, flojas = h.f.map((f, i) => [i, H.notas[i]]).filter((x) => x[1] != null && x[1] < 0.75).slice(0, 2);
-  hHechas()[h.id] = (hHechas()[h.id] || 0) + 1; est.xp += 10; hecho('listen'); vista = 'resultado';
+  hHechas()[h.id] = (hHechas()[h.id] || 0) + 1; est.xp += 10; tEstado().h.story = 1; hecho('listen'); vista = 'resultado';
   const dichas = h.f.filter((_, i) => H.notas[i] >= 0.75).length;
   app.innerHTML = `<main class="cuerpo final"><img src="${OSO}" alt="Osito celebra"><h2>Story complete!</h2>
       <div class="premios"><div class="premio">Points<div>+10</div></div><div class="premio">Questions<div>${H.q}/${H.qn}</div></div><div class="premio">Said well<div>${dichas}/${h.f.length}</div></div></div>

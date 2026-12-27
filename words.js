@@ -161,7 +161,7 @@ function wFin(n, bien) {
       <div class="premios">
         <div class="premio">Learning<div>${c.aprendiendo}</div></div>
         <div class="premio">Mastered<div>${c.dom}</div></div>
-        <div class="premio">Total<div>${BANCO}</div></div>
+        ${enA1() ? `<div class="premio">New today<div>${wEstado().hoy[1]}</div></div>` : `<div class="premio">Total<div>${BANCO}</div></div>`}
       </div>
     </main>
     <footer class="pie"><button class="boton" id="listo">Continue</button><button class="enlace" id="mas" style="margin-top:8px">Learn 5 more words</button></footer>`;
@@ -182,9 +182,10 @@ function wAvance() {
     const actual = Object.keys(CUPOS).indexOf(UNIDADES[unidadActual()].nivel), g = gCuenta();
     app.querySelector('.cuerpo').innerHTML = `
       ${Object.keys(CUPOS).map((n, i) => i > actual ? `<div class="avance cerrado"><b>${n}</b><span>${I.candado}</span></div>`
-        : `<div class="avance"><b>${n}</b><div><div class="barra"><i class="apr" style="width:${((dom[n] || 0) + (apr[n] || 0)) / CUPOS[n] * 100}%"></i><i class="dom" style="width:${(dom[n] || 0) / CUPOS[n] * 100}%"></i></div><small>${dom[n] || 0} mastered · ${apr[n] || 0} learning · ${CUPOS[n]} words</small></div></div>`).join('')}
-      <div class="avance"><b>Gr.</b><div><div class="barra"><i class="apr" style="width:${g.vistos / g.total * 100}%"></i><i class="dom" style="width:${g.firmes / g.total * 100}%"></i></div><small>${g.firmes} strong · ${g.vistos - g.firmes} learning · ${g.total} grammar topics</small></div></div>
-      <section class="ajuste"><h3>New words per day</h3><div class="temas">${POR_DIA.map((n) => `<button class="tema ${w.n === n ? 'activo' : ''}" data-n="${n}">${n}</button>`).join('')}</div></section>`;
+        : `<div class="avance"><b>${n}</b><div><div class="barra"><i class="apr" style="width:${((dom[n] || 0) + (apr[n] || 0)) / CUPOS[n] * 100}%"></i><i class="dom" style="width:${(dom[n] || 0) / CUPOS[n] * 100}%"></i></div><small>${dom[n] || 0} mastered · ${apr[n] || 0} learning${enA1() ? '' : ` · ${CUPOS[n]} words`}</small></div></div>`).join('')}
+      <div class="avance"><b>Gr.</b><div><div class="barra"><i class="apr" style="width:${g.vistos / g.total * 100}%"></i><i class="dom" style="width:${g.firmes / g.total * 100}%"></i></div><small>${g.firmes} strong · ${g.vistos - g.firmes} learning${enA1() ? '' : ` · ${g.total} grammar topics`}</small></div></div>
+      <section class="ajuste"><h3>New words per day</h3><div class="temas">${POR_DIA.map((n) => `<button class="tema ${w.n === n ? 'activo' : ''}" data-n="${n}">${n}</button>`).join('')}</div></section>${enA1() ? `<div class="fila-enlaces">${ENLACES}</div>` : ''}`;
+    if (enA1()) ponEnlaces();
     app.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { w.n = +b.dataset.n; guardar(); wAvance(); });
   }, () => { if (vista === 'palabras') app.querySelector('.cuerpo').innerHTML = '<div class="aviso">The words did not load. Check your internet and try again.</div>'; });
 }

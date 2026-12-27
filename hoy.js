@@ -66,6 +66,8 @@ function avanzarLibre(ok, nose) {
   if (!p.repetido && p.t !== 'carta') { if (ok) s.primeras++; if (p.al) p.al(ok, !!nose || s.ayudado); }
   if (!ok) { // se practica otra vez, sin cambiar la nota
     s.fallos++; s.total++; s.cola.push(Object.assign({}, p, { repetido: true }));
+    // En A1, si es lo último que queda, primero se vuelve a ver la palabra: repetirla al instante no sirve de repaso.
+    if (s.cola.length === 1 && p.wid != null && !nose && !p.check && enA1()) { s.total++; s.cola.unshift({ t: 'carta', otra: true, wid: p.wid, d: W.datos[p.wid] }); }
     // Si no la sabía, primero se le enseña: palabra, significado, dibujo y audio.
     if (p.wid != null && (nose || (p.check && !p.repetido))) { s.total++; s.cola.unshift({ t: 'carta', wid: p.wid, d: W.datos[p.wid] }); }
   }
@@ -84,6 +86,27 @@ function finPractica(titulo, s) {
   app.querySelector('#listo').focus();
 }
 
+/* ---------- A1: primero se aprende en la unidad y luego se practica ----------
+   Por ahora solo en A1. Los demás niveles siguen con la pantalla Today. */
+const enA1 = () => UNIDADES[Math.max(0, unidadActual())].nivel === 'A1';
+/* Barra del nivel, sin números: mitad lecciones terminadas y mitad palabras. */
+function avanceA1() {
+  const l = UNIDADES.filter((u) => u.nivel === 'A1').flatMap((u) => u.lecciones);
+  return 50 * l.filter((x) => est.hechas[x.id]).length / l.length + 50 * Math.min(1, wCuenta().avance * BANCO / CUPOS.A1);
+}
+/* Lo de hoy: lección, palabras, shadowing, charla y, solo cuando algo ya toca, gramática. */
+function pasosA1() {
+  const h = tEstado().h, g = Math.min(MAX_TEMAS, gVencidos().length), w = wPendientes(), cuento = hPendiente();
+  const ps = [
+    { k: 'lesson', n: 'Lesson', d: '', nada: pendiente() >= LECCIONES.length, ir: () => empezar(pendiente()) },
+    { k: 'words', n: 'Words', d: w ? `${w} to do` : 'Done', ico: I.cartas, nada: !w, ir: () => palabras() },
+    { k: 'story', n: 'Shadowing', d: h.story ? 'Done' : cuento ? 'Repeat' : 'After lesson 2', ico: I.voz, nada: !cuento, cerrado: !cuento, ir: () => { desdeLista = false; historia(cuento); } },
+    { k: 'talk', n: 'Talk', d: h.talk ? 'Done' : 'With Osito', ico: I.chat, nada: !IA, ir: hablar }
+  ];
+  if (g || h.grammar) ps.push({ k: 'grammar', n: 'Grammar', d: h.grammar ? 'Done' : 'Review', ico: I.lapiz, nada: !g, ir: gramatica });
+  return ps.map((p) => Object.assign(p, { hecho: !!h[p.k], listo: !!h[p.k] || p.nada }));
+}
+
 /* ---------- Today ---------- */
 let desdeHoy = false;
 const volver = () => { wCallar(); if (desdeHoy) hoy(); else inicio(); };
@@ -95,7 +118,7 @@ const barraTitulo = (t) => `<div class="tope"><button class="cerrar" id="salir" 
 
 /* Las partes de hoy. "nada" = no hay nada que hacer en esa parte, así que no frena la sesión. */
 function partes() {
-  const t = tEstado(), g = Math.min(MAX_TEMAS, gVencidos().length), w = wPendientes(), l = LECCIONES[pendiente()], cuento = hPendiente();
+  const t = tEstado(), g = Math.min(MAX_TEMAS, gVencidos().length), w = wPendientes(), l = LECCIONES[pendiente()], cuento = t.h.listen && !t.h.story ? null : hPendiente();
   return [
     { k: 'words', n: 'Words', d: w ? `${w} ${w === 1 ? 'word' : 'words'}` : 'Nothing to review', nada: !w, ir: () => palabras() },
     { k: 'grammar', n: 'Grammar', d: g ? `${g} ${g === 1 ? 'topic' : 'topics'}` : 'Nothing to review', nada: !g, ir: gramatica },

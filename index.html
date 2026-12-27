@@ -292,6 +292,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .redondo.mic.oyendo { background: var(--rojo); box-shadow: 0 4px 0 var(--rojo-osc); animation: latir 1s ease-in-out infinite; }
 
 .version { font-family: var(--texto); font-size: .75rem; font-weight: 700; color: var(--tinta-suave); }
+/* Inicio de A1: primero la unidad, debajo la práctica del día */
+.tareas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.tarea { border: 0; border-radius: 16px; background: var(--nieve); padding: 8px 4px 10px; box-shadow: 0 0 0 2px var(--borde) inset, 0 4px 0 var(--borde); display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.tarea:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 2px var(--borde) inset; } .tarea:disabled { color: #63707a; cursor: default; }
+.tarea b { font-size: .92rem; line-height: 1.15; } .tarea small { font-weight: 700; font-size: .75rem; color: var(--tinta-suave); }
+.tarea .punto { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--gris); color: var(--tinta-suave); } .tarea .punto svg { width: 20px; height: 20px; }
+.tarea.sigue { background: var(--hielo); box-shadow: 0 0 0 2px var(--cielo) inset, 0 4px 0 var(--cielo); } .tarea.sigue .punto { background: var(--cielo); color: var(--nieve); } .tarea.lista .punto { background: var(--verde); color: var(--nieve); }
+.a1 .saludo { gap: 10px; padding: 6px 10px 6px 8px; } .a1 .saludo img { width: 52px; } .a1 .saludo > div { flex: 1; } .a1 .saludo h2 { font-size: 1.1rem; margin: 0; } .a1 .meta { margin-top: 4px; } .a1 .saludo .barra { height: 12px; }
+.a1 .saludo .flecha { width: 38px; height: 38px; margin: 0 0 4px; border-radius: 12px; } .a1 .pager .unidad span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.1rem; }
+.tarea:nth-child(n+4) ~ .tarea b, .tareas:has(.tarea:nth-child(4)) b { font-size: .78rem; }
+@media (max-height: 740px) { .cuerpo.inicio.a1 { gap: 10px; padding-bottom: 8px; } .a1 .rejilla { gap: 8px 6px; } .a1 .rejilla .parada { gap: 8px; } .a1 .rejilla .parada .bola { width: 58px; height: 48px; } .a1 .rejilla .parada .nombre { font-size: .84rem; } .a1 .rejilla .parada .bola svg { width: 26px; height: 26px; } }
+@media (max-height: 640px) { .tarea small { display: none; } .tarea { padding: 6px 4px 8px; } .a1 .rejilla .parada .bola { width: 52px; height: 42px; } }
 /* Stories */
 .dibujo.foto.corto img { width: 24vh; }
 .con-es > .etiqueta, .con-es > .pregunta { display: none; } .con-es .lineas { gap: 4px; } .con-es .linea { padding: 5px 12px; font-size: 1rem; line-height: 1.2; } .con-es .linea small { font-size: .85rem; }
@@ -320,12 +332,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=13"></script>
-<script src="escenas.js?v=13"></script>
-<script src="words.js?v=13"></script>
-<script src="hoy.js?v=13"></script>
-<script src="dialogos.js?v=13"></script>
-<script src="historias.js?v=13"></script>
+<script src="gramatica.js?v=14"></script>
+<script src="escenas.js?v=14"></script>
+<script src="words.js?v=14"></script>
+<script src="hoy.js?v=14"></script>
+<script src="dialogos.js?v=14"></script>
+<script src="historias.js?v=14"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -342,6 +354,8 @@ const I = {
   der: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/><\/svg>',
   mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/><\/svg>',
   enviar: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.500 20.500l18-8.500-18-8.500v6.500l11 2-11 2z"/><\/svg>',
+  cartas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"><rect x="4" y="7" width="12" height="13" rx="2.500"/><path d="M9 4h8.500A2.500 2.500 0 0 1 20 6.500V16" stroke-linecap="round"/><\/svg>',
+  lapiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19z"/><\/svg>',
   chat: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><\/svg>'
 };
 
@@ -1308,7 +1322,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '13';
+const VERSION = '14';
 let nuevaVersion = '';
 function actualizar() {
   if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=')) return;
@@ -1408,6 +1422,8 @@ function inicio() {
   let pista = 'Finish this unit to unlock the next one.';
   if (completa && abierta(prox)) pista = prox.nivel !== u.nivel ? `Level ${u.nivel} complete. You unlocked level ${prox.nivel}.` : 'Unit complete. Tap the arrow to continue.';
   else if (completa) pista = 'You finished the whole course. Keep talking with Osito!';
+  const a1 = enA1(), ps = a1 ? pasosA1() : [], toca = ps.find((p) => !p.listo), prox1 = LECCIONES[sig];
+  if (a1 && !toca) pista = completa ? pista : 'All done today! Come back tomorrow, or learn one more lesson.';
   app.innerHTML = `
     <header class="cabecera">
       <img src="${CARA}" alt="">
@@ -1415,15 +1431,15 @@ function inicio() {
       <span class="dato racha" title="Días seguidos">${I.fuego}${racha}</span>
       <span class="dato xp" title="Puntos">${I.estrella}${est.xp}</span>
     </header>
-    <main class="cuerpo inicio">
+    <main class="cuerpo inicio ${a1 ? 'a1' : ''}">
       <section class="saludo">
         <img src="${OSO}" alt="Osito saluda con los brazos abiertos">
         <div>
           <h2>${hoyListo ? "You practiced today" : (est.xp ? "Keep your streak today" : "Hello! I'm Osito")}</h2>
-          <div class="meta"><div class="barra"><i style="width:${Math.max(1.5, c.avance * 100)}%"></i></div><small>${c.dom} of ${BANCO} words mastered · ${c.aprendiendo} learning</small></div>
-        </div>
+          <div class="meta"><div class="barra"${a1 ? ' role="img" aria-label="Your progress in this level"' : ''}><i style="width:${Math.max(1.5, a1 ? avanceA1() : c.avance * 100)}%"></i></div>${a1 ? '' : `<small>${c.dom} of ${BANCO} words mastered · ${c.aprendiendo} learning</small>`}</div>
+        </div>${a1 ? `<button class="flecha" id="avance" aria-label="My progress and settings">${I.der}</button>` : ''}
       </section>
-      <button class="boton verde" id="hoy">Today <span class="insignia">${partesListas()}/5</span></button>
+      ${a1 ? '' : `<button class="boton verde" id="hoy">Today <span class="insignia">${partesListas()}/5</span></button>`}
       <div class="pager">
         <button class="flecha" id="antes" aria-label="Unidad anterior" ${verU === 0 ? 'disabled' : ''}>${I.izq}</button>
         <div class="unidad"><b>Level ${u.nivel} · Unit ${u.num}</b><span>${tr(u.n)}</span></div>
@@ -1438,15 +1454,24 @@ function inicio() {
           </button>`;
         }).join('')}
       </div>
-      <p class="pista">${pista}</p>
-      <div class="fila-enlaces"><button class="enlace" id="cuentos">Stories</button><button class="enlace" id="avance">Progress</button><button class="enlace" id="borrar">Reset</button><button class="enlace" id="prueba">Level test</button><button class="enlace" id="cerrar-sesion">Sign out</button></div>
-    </main>`;
+      ${a1 ? `<div class="tareas">${ps.filter((p) => p.k !== 'lesson').map((p) => `<button class="tarea ${p.cerrado ? '' : p.listo ? 'lista' : p === toca ? 'sigue' : ''}" data-k="${p.k}" ${p.cerrado ? 'disabled' : ''}>
+        <span class="punto">${p.cerrado ? I.candado : p.listo ? I.check : p.ico}</span><b>${p.n}</b><small>${esc(p.d)}</small></button>`).join('')}</div>` : ''}
+      ${a1 && !completa && toca ? '' : `<p class="pista">${pista}</p>`}
+      ${a1 ? '' : `<div class="fila-enlaces"><button class="enlace" id="cuentos">Stories</button><button class="enlace" id="avance">Progress</button>${ENLACES}</div>`}
+    </main>${a1 ? `<footer class="pie"><button class="boton ${toca ? 'verde' : 'claro'}" id="hoy">${toca ? `${ps.some((p) => p.hecho) ? 'Next' : 'Start'}: ${toca.k === 'lesson' ? tr(prox1.nombre) : toca.n} <span class="insignia">${ps.filter((p) => p.listo && !p.cerrado).length}/${ps.filter((p) => !p.cerrado).length}</span>` : prox1 ? `One more lesson: ${tr(prox1.nombre)}` : 'Talk again'}</button></footer>` : ''}`;
   app.querySelectorAll('.parada:not(.cerrada)').forEach((b) => b.onclick = () => empezar(+b.dataset.i));
-  app.querySelector('#hoy').onclick = hoy;
+  app.querySelector('#hoy').onclick = a1 ? () => (toca ? toca.ir() : prox1 ? empezar(sig) : hablar()) : hoy;
+  app.querySelectorAll('.tarea').forEach((b) => b.onclick = () => (b.dataset.k === 'story' ? (verH = HISTORIAS.some((h) => h.u === verU) ? verU : null, historias()) : ps.find((p) => p.k === b.dataset.k).ir()));
   app.querySelector('#avance').onclick = wAvance;
-  app.querySelector('#cuentos').onclick = historias;
+  const cuentos = app.querySelector('#cuentos'); if (cuentos) cuentos.onclick = historias;
   app.querySelector('#antes').onclick = () => { verU--; inicio(); };
   app.querySelector('#despues').onclick = () => { verU++; inicio(); };
+  if (!a1) ponEnlaces();
+}
+
+/* Reset, prueba de nivel y cerrar sesión: en A1 están dentro de Progress. */
+const ENLACES = '<button class="enlace" id="borrar">Reset</button><button class="enlace" id="prueba">Level test</button><button class="enlace" id="cerrar-sesion">Sign out</button>';
+function ponEnlaces() {
   app.querySelector('#prueba').onclick = empezarDiag;
   app.querySelector('#cerrar-sesion').onclick = () => { subir(); sb.auth.signOut(); };
   const borrar = app.querySelector('#borrar');
@@ -1592,7 +1617,7 @@ function paso() {
       <div class="barra"><i style="width:${Math.max(4, s.hechos / s.total * 100)}%"></i></div>
       ${s.diag || s.libre ? '' : `<span class="dato vidas">${I.corazon}${s.vidas}</span>`}
     </div>
-    <main class="cuerpo">${s.diag ? '<span class="etiqueta">Level test</span>' : s.libre ? `<span class="etiqueta">${esc(p.t === 'carta' ? 'New word' : p.etiqueta || s.etiqueta)}</span>` : ''}${centro}</main>
+    <main class="cuerpo">${s.diag ? '<span class="etiqueta">Level test</span>' : s.libre ? `<span class="etiqueta">${esc(p.t === 'carta' ? (p.otra ? 'Look at it again' : 'New word') : p.repetido && enA1() ? 'Your mistakes: try again' : p.etiqueta || s.etiqueta)}</span>` : ''}${centro}</main>
     <footer class="pie" id="pie"><button class="boton ${ver ? '' : 'verde'}" id="accion" ${ver ? '' : 'disabled'}>${ver ? 'Got it' : 'Check'}</button>${s.libre && p.wid != null && !ver ? `<div class="ayudas">${p.forma ? '<button class="enlace" id="mas-ayuda">More help</button>' : ''}<button class="enlace" id="nose">I don't know yet</button></div>` : ''}</footer>`;
 
   const accion = app.querySelector('#accion');
@@ -1834,7 +1859,7 @@ function hablar() {
       <div class="lugar"><div><b>${esc(c.d.nombre)}</b>${esc(c.d.lugar)}</div>${c.msgs.length === 1 ? '<button class="tema" id="otra-escena">Change</button>' : ''}</div>
       <div class="chat">
         ${c.msgs.map((m) => m.de === 'yo'
-          ? `<div class="msj yo ${m.no ? 'borroso' : ''}">${esc(m.t)}</div>${m.tip || m.pron ? `<div class="consejo">${m.tip ? `<b>Better:</b> ${esc(m.tip)}` : ''}${m.tip && m.pron ? '<br>' : ''}${m.pron ? `<b>Pronunciation:</b> ${esc(m.pron)}` : ''}</div>` : ''}`
+          ? `<div class="msj yo ${m.no && !m.fuera ? 'borroso' : ''}">${esc(m.t)}</div>${m.tip || m.pron ? `<div class="consejo">${m.tip ? `<b>Better:</b> ${esc(m.tip)}` : ''}${m.tip && m.pron ? '<br>' : ''}${m.pron ? `<b>Pronunciation:</b> ${esc(m.pron)}` : ''}</div>` : ''}`
           : `<div class="msj oso">${hayVoz() ? `<button class="altavoz" data-say="${esc(m.en)}" aria-label="Escuchar a Osito">${I.voz}</button>` : ''}<div>${esc(m.en)}${m.es ? `<small hidden>${esc(m.es)}</small><button class="enlace ver-trad">Translate</button>` : ''}</div></div>`).join('')}
         ${c.ocupado ? '<div class="msj oso"><div>Osito is thinking…</div></div>' : ''}
         ${ideas.length ? `<div class="ideas"><b>Your turn! You can say:</b>${ideas.map((x) => `<div>${hayVoz() ? `<button class="altavoz" data-say="${esc(x.en)}" aria-label="Listen">${I.voz}</button>` : ''}<span>${esc(x.en)}<small hidden>${esc(x.es)}</small></span></div>`).join('')}<button class="enlace" id="ver-ideas">Help in Spanish</button></div>` : ''}
@@ -1906,11 +1931,18 @@ async function mandar(audio) {
     if (!r || (!r.repetir && typeof r.en !== 'string')) throw new Error('formato');
     if (audio) mio.t = r.dijo ? String(r.dijo) : '(audio)';
     if (r.repetir) { // no se entendió: Osito pide que lo repita, sin gastar turno y sin perder las ideas
-      const otraVez = c.msgs.filter((m) => m.de === 'yo').slice(-2).every((m) => m.no || m === mio) && c.msgs.some((m) => m.no && m.de === 'yo');
+      const otraVez = c.msgs.filter((m) => m.de === 'yo').slice(-2).every((m) => m.no && !m.fuera || m === mio) && c.msgs.some((m) => m.no && !m.fuera && m.de === 'yo');
       const f = otraVez ? ["I'm sorry, I still didn't get that. Try one of these, nice and slow.", 'Perdona, todavía no te entendí. Prueba con una de estas, despacio.'] : ["Sorry, I didn't catch that. Can you say it again?", 'Perdona, no te entendí. ¿Lo puedes repetir?'];
       const antes = previos.filter((m) => m.de === 'oso').pop();
       mio.no = true; c.msgs.push({ de: 'oso', no: true, en: f[0], es: f[1], ideas: antes && antes.ideas || [], audio: null });
       c.ocupado = false; if (vista === 'hablar') { hablar(); decir(f[0]); }
+      return;
+    }
+    if (r.fuera) { // se salió de la situación: Osito vuelve a su pregunta, sin gastar un turno
+      const antes = previos.filter((m) => m.de === 'oso').pop(), en = String(r.en), suyo = { de: 'oso', no: true, en, es: r.es || '', ideas: r.ideas && r.ideas.length ? r.ideas : antes && antes.ideas || [], audio: null };
+      mio.no = mio.fuera = true; if (r.tip) mio.tip = String(r.tip); c.msgs.push(suyo); c.ocupado = false; if (vista === 'hablar') hablar();
+      const turno = turnoVoz;
+      vozDeOsito(en).then((a) => { suyo.audio = a; if (chat === c && vista === 'hablar' && !oyendo && turno === turnoVoz) sonar(a, en); });
       return;
     }
     if (r.tip) mio.tip = String(r.tip);
