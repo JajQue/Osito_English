@@ -1,5 +1,5 @@
 /* Osito English · Stories: una historia corta para escuchar, leer, responder y decir en voz alta (shadowing).
-   Cada historia usa solo palabras y gramática de su unidad o de las anteriores. Las voces están en historias/<id>-<n>.mp3.
+   Cada historia usa solo palabras y gramática de su unidad o de las anteriores. Las voces están en historias/<id>-<n>.mp3, y la versión lenta termina en -l.
    [id, unidad (0 = la primera), título, título en español, dibujo de escenas/, oraciones [inglés, español, voz a o b], preguntas [pregunta, bien, mal, mal]] */
 const HISTORIAS = [
 ["a1-1-1",0,"Hello, Osito!","¡Hola, Osito!",1668,[["Hello! I am Osito.","¡Hola! Yo soy Osito.","a"],["I am happy today.","Hoy estoy feliz.","a"],["I have a friend.","Tengo una amiga.","a"],["She is Ana.","Ella es Ana.","a"],["Ana is my teacher.","Ana es mi profesora.","a"]],[["Osito is ___ today.","happy","hard","high"],["Ana is a ___.","teacher","dog","fish"]]],
@@ -74,13 +74,14 @@ function historias() {
 
 /* ---------- Voz de la historia ---------- */
 let hLento = false;
+const hAudio = (h, i, lento) => `historias/${h.id}-${i}${lento ? '-l' : ''}.mp3?v=2`; // subir el número si se vuelven a grabar
 /* Toca una oración. La promesa dice si terminó (true) o si algo la interrumpió (false). */
 function hSonar(h, i) {
   wCallar();
   const turno = turnoVoz;
   return new Promise((listo) => {
     const fin = () => listo(turno === turnoVoz), respaldo = () => { if (turno === turnoVoz) decir(h.f[i][0]).then(() => listo(turno + 1 === turnoVoz)); else listo(false); };
-    const a = new Audio(`historias/${h.id}-${i}.mp3`); sonando = a; a.preservesPitch = true; a.playbackRate = hLento ? 0.7 : 1;
+    const a = new Audio(hAudio(h, i, hLento)); sonando = a;
     a.onended = () => { if (sonando === a) sonando = null; fin(); };
     a.onpause = () => { if (!a.ended) listo(false); };
     a.onerror = respaldo;
@@ -99,22 +100,22 @@ async function hTodo(h, marca) {
 /* ---------- La historia, paso a paso ---------- */
 function historia(h) {
   H = { h, i: 0, notas: [], q: 0, qn: h.q.length };
-  h.f.forEach((_, i) => { const a = new Audio(); a.preload = 'auto'; a.src = `historias/${h.id}-${i}.mp3`; }); // se descargan mientras escucha
+  h.f.forEach((_, i) => { const a = new Audio(); a.preload = 'auto'; a.src = hAudio(h, i, hLento); }); // se descargan mientras escucha
   hOir();
 }
 const hTope = (p) => `<div class="tope"><button class="cerrar" id="salir" aria-label="Back">${I.x}</button><div class="barra"><i style="width:${p}%"></i></div></div>`;
 const hBotonLento = () => `<button class="tema ${hLento ? 'activo' : ''}" id="lento" aria-pressed="${hLento}">Slow</button>`;
-const hPonLento = () => { const b = app.querySelector('#lento'); b.onclick = () => { hLento = !hLento; b.classList.toggle('activo', hLento); b.setAttribute('aria-pressed', hLento); if (sonando) sonando.playbackRate = hLento ? 0.7 : 1; }; };
+const hPonLento = () => { const b = app.querySelector('#lento'); b.onclick = () => { hLento = !hLento; b.classList.toggle('activo', hLento); b.setAttribute('aria-pressed', hLento); }; };
 
-function hOir() { // 1. Escuchar sin leer
+function hOir() { // 1. Escuchar; la oración que suena se ve debajo del dibujo
   const h = H.h; ses = null; vista = 'historia';
   app.innerHTML = hTope(6) + `<main class="cuerpo"><span class="etiqueta">Listen</span><h2 class="pregunta">${esc(h.t)}</h2>
-      <div class="dibujo foto"><img src="escenas/${h.pic}.webp" alt=""></div>
-      <div class="mandos"><button class="altavoz grande" id="oir" aria-label="Play the story">${I.voz}</button>${hBotonLento()}</div>
-      <p class="pista">Listen first. Do not worry if you miss some words.</p></main>
+      <div class="dibujo foto oye-hist"><img src="escenas/${h.pic}.webp" alt=""></div>
+      <p class="letras" id="letras" aria-live="polite">${esc(h.f[0][0])}</p>
+      <div class="mandos"><button class="altavoz grande" id="oir" aria-label="Play the story">${I.voz}</button>${hBotonLento()}</div></main>
     <footer class="pie"><button class="boton" id="seguir">Read it</button></footer>`;
   app.querySelector('#salir').onclick = hSalir; hPonLento();
-  const oir = app.querySelector('#oir'), tocar = () => { oir.classList.add('suena'); hTodo(h).then(() => { if (!sonando) oir.classList.remove('suena'); }); };
+  const oir = app.querySelector('#oir'), tocar = () => { oir.classList.add('suena'); hTodo(h, (i) => { const l = app.querySelector('#letras'); if (l) l.textContent = h.f[i][0]; }).then(() => { if (!sonando) oir.classList.remove('suena'); }); };
   oir.onclick = () => { if (sonando) { wCallar(); oir.classList.remove('suena'); } else tocar(); };
   app.querySelector('#seguir').onclick = hLeer;
   tocar();

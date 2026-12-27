@@ -15,7 +15,7 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 | `words.json` | 4054 palabras: palabra, traducción, ejemplo, traducción del ejemplo, grupo, unidad y orden. |
 | `audio/` | Un audio por palabra; el nombre es la posición de la palabra en `words.json`. |
 | `escenas.js` y `escenas/` | Ilustraciones estilo anime, una por oración de ejemplo, para las 500 palabras de A1 (creadas con Gemini). El nombre es la posición de la palabra en `words.json`. |
-| `historias.js` y `historias/` | Stories: 32 historias propias de A1 (4 por unidad) y un audio por oración, creado con Kokoro (voz libre, licencia Apache 2.0). El nombre es la historia y el número de oración. |
+| `historias.js` y `historias/` | Stories: 32 historias propias de A1 (4 por unidad) y dos audios por oración (normal y lento, terminado en `-l`), creados con Kokoro versión completa, voces `af_heart` y `af_bella` (licencia Apache 2.0). El nombre es la historia y el número de oración. |
 | `vendor/supabase.js` | Librería de Supabase (versión 2.119.2), incluida para no depender de otro sitio. |
 | `supabase/migrations/` | Tablas y reglas de seguridad de la base de datos. |
 | `supabase/functions/osito/` | Función del servidor que conversa con Gemini. |
@@ -35,7 +35,7 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 - **Conversaciones con final:** 30 escenas de la vida real en Estados Unidos, 6 por nivel (`dialogos.js` y `ESCENAS` en el servidor). De 4 turnos en A1 a 8 en C1. Si la persona se despide, Osito también. Al terminar se repasan hasta dos frases corregidas. Si no se entiende lo que dijo, Osito pide que lo repita y ese intento no gasta un turno.
 - **Voz:** la app graba la voz de la persona y se la envía a Gemini, que escucha el audio real, corrige palabras y pronunciación, y responde. Primero aparece el texto y luego suena la voz de Gemini; si no llega en 3,5 segundos o se acabó el cupo del día, se usa la del teléfono. El micrófono solo se abre cuando la persona lo toca, y en cada turno hay dos ideas de respuesta.
 - **Gramática por nivel:** Osito conversa solo con la gramática de las unidades que la persona ya abrió y la hace practicar la de su unidad actual. La lista está en la función `osito` (`GRAMATICA`) y sigue la ruta del curso, de A1 a C1.
-- **Stories:** cada historia se escucha sin leer, se lee, se responden dos o tres preguntas y se repite oración por oración (shadowing). Usa solo palabras y gramática de unidades ya vistas y se abre a medida que se terminan lecciones. En Today aparece una historia nueva mientras haya; si no, seis frases de listening.
+- **Stories:** cada historia se escucha viendo la oración que suena, se lee completa, se responden dos o tres preguntas y se repite oración por oración (shadowing). Usa solo palabras y gramática de unidades ya vistas y se abre a medida que se terminan lecciones. En Today aparece una historia nueva mientras haya; si no, seis frases de listening.
 - **Decir la oración:** la app graba la voz y la función `osito` (modo `leer`) devuelve lo que oyó. Gemini no recibe la oración esperada, porque al conocerla la da por dicha aunque solo haya ruido. La app compara palabra por palabra y nunca bloquea el avance.
 - **Límite:** 100 mensajes de conversación u oraciones leídas por persona al día.
 

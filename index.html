@@ -304,6 +304,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 .tarea:nth-child(n+4) ~ .tarea b, .tareas:has(.tarea:nth-child(4)) b { font-size: .78rem; }
 @media (max-height: 740px) { .cuerpo.inicio.a1 { gap: 10px; padding-bottom: 8px; } .a1 .rejilla { gap: 8px 6px; } .a1 .rejilla .parada { gap: 8px; } .a1 .rejilla .parada .bola { width: 58px; height: 48px; } .a1 .rejilla .parada .nombre { font-size: .84rem; } .a1 .rejilla .parada .bola svg { width: 26px; height: 26px; } }
 @media (max-height: 640px) { .tarea small { display: none; } .tarea { padding: 6px 4px 8px; } .a1 .rejilla .parada .bola { width: 52px; height: 42px; } }
+.letras { min-height: 3.6em; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 1.2rem; line-height: 1.25; margin: 0; text-wrap: balance; }
+.dibujo.foto.oye-hist img { width: min(100%, 34vh); } .dibujo.foto.oye-hist { margin-bottom: 8px; }
 /* Stories */
 .dibujo.foto.corto img { width: 24vh; }
 .con-es > .etiqueta, .con-es > .pregunta { display: none; } .con-es .lineas { gap: 4px; } .con-es .linea { padding: 5px 12px; font-size: 1rem; line-height: 1.2; } .con-es .linea small { font-size: .85rem; }
@@ -332,12 +334,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=14"></script>
-<script src="escenas.js?v=14"></script>
-<script src="words.js?v=14"></script>
-<script src="hoy.js?v=14"></script>
-<script src="dialogos.js?v=14"></script>
-<script src="historias.js?v=14"></script>
+<script src="gramatica.js?v=15"></script>
+<script src="escenas.js?v=15"></script>
+<script src="words.js?v=15"></script>
+<script src="hoy.js?v=15"></script>
+<script src="dialogos.js?v=15"></script>
+<script src="historias.js?v=15"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -1322,7 +1324,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '14';
+const VERSION = '15';
 let nuevaVersion = '';
 function actualizar() {
   if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=')) return;
@@ -1998,8 +2000,10 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
       if (grab || pidiendo) return;
       wCallar();
       const pedido = pidiendo = Date.now();
+      // En Shadowing la persona oye su propia voz: sin los filtros de llamada del teléfono y con más calidad suena natural.
+      const leyendo = vista === 'leer';
       let f = null;
-      try { f = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      try { f = await navigator.mediaDevices.getUserMedia({ audio: leyendo ? { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } : { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
       catch (e) {
         const n = (e && e.name) || '';
         throw { code: /NotAllowed|Security/.test(n) ? 'not_granted' : /NotFound|Overconstrained/.test(n) ? 'sin_microfono' : /NotReadable|Abort/.test(n) ? 'ocupado' : 'otro', detalle: n };
@@ -2007,7 +2011,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
       if (!conMic()) { f.getTracks().forEach((p) => p.stop()); return; } // salió de la pantalla mientras daba permiso
       flujo = f;
       const trozos = []; let r;
-      try { r = new MediaRecorder(flujo, { audioBitsPerSecond: 32000 }); } catch (e) { soltar(); throw { code: 'otro', detalle: e && e.name }; }
+      try { r = new MediaRecorder(flujo, { audioBitsPerSecond: leyendo ? 96000 : 32000 }); } catch (e) { soltar(); throw { code: 'otro', detalle: e && e.name }; }
       grab = r; r.hablo = false; r.cancelado = false; r.para = conMic();
       r.ondataavailable = (e) => { if (e.data && e.data.size) trozos.push(e.data); };
       r.onstop = async () => {
