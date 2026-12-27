@@ -334,12 +334,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--tinta); out
 <body>
 <div class="marco" id="app"></div>
 <script src="vendor/supabase.js"></script>
-<script src="gramatica.js?v=15"></script>
-<script src="escenas.js?v=15"></script>
-<script src="words.js?v=15"></script>
-<script src="hoy.js?v=15"></script>
-<script src="dialogos.js?v=15"></script>
-<script src="historias.js?v=15"></script>
+<script src="gramatica.js?v=16"></script>
+<script src="escenas.js?v=16"></script>
+<script src="words.js?v=16"></script>
+<script src="hoy.js?v=16"></script>
+<script src="dialogos.js?v=16"></script>
+<script src="historias.js?v=16"></script>
+<script src="voz.js?v=16"></script>
 <script>
 const OSO = 'oso.jpg';
 const CARA = 'cara.jpg';
@@ -373,11 +374,13 @@ const BIENVENIDA = [
       { t: 'pares', pares: [['Hello','Hola'],['Goodbye','Adiós'],['Yes','Sí'],['Please','Por favor']] },
       { t: 'escucha', en: 'Good morning', ops: ['Buenos días','Buenas noches','Gracias'], ok: 'Buenos días' },
       { t: 'elige', q: '¿Cómo se dice «por favor»?', ops: ['Please','Thank you','Yes'], ok: 'Please', say: 'Please' },
+      { t: 'di', es: '¡Hola! Buenos días.', en: 'Hello! Good morning.', a: 'a1-1-0' },
       { t: 'ordena', es: 'Sí, por favor', en: 'Yes please', extra: ['no','night','hello'] },
       { t: 'escribe', es: 'adiós', resp: ['goodbye','good bye','bye'] },
       { t: 'escucha', en: 'Good night', ops: ['Buenas noches','Buenos días','Adiós'], ok: 'Buenas noches' },
       { t: 'ordena', es: 'Hola, buenas noches', en: 'Hello good night', extra: ['morning','please'] },
-      { t: 'escribe', es: 'gracias', resp: ['thank you','thanks'] }
+      { t: 'escribe', es: 'gracias', resp: ['thank you','thanks'] },
+      { t: 'di', es: 'Sí, por favor. Gracias.', en: 'Yes, please. Thank you.', a: 'a1-1-1' }
     ] },
   { id: 'yo-y-tu', nombre: 'Yo soy, tú eres', sub: '12 palabras',
     palabras: ['I','you','he','she','am','are','is','friend','happy','teacher','my','your'],
@@ -388,11 +391,13 @@ const BIENVENIDA = [
       { t: 'elige', q: 'Completa: She ___ happy', ops: ['is','am','are'], ok: 'is', say: 'She is happy' },
       { t: 'pares', pares: [['I','Yo'],['You','Tú'],['He','Él'],['She','Ella']] },
       { t: 'ordena', es: 'Yo soy tu amigo', en: 'I am your friend', extra: ['is','are'] },
+      { t: 'di', es: 'Yo soy tu amigo.', en: 'I am your friend.', a: 'a1-1-2' },
       { t: 'escucha', en: 'You are my friend', ops: ['Tú eres mi amigo','Yo soy tu amigo','Él es mi amigo'], ok: 'Tú eres mi amigo' },
       { t: 'elige', q: 'Completa: You ___ a teacher', ops: ['are','is','am'], ok: 'are', say: 'You are a teacher' },
       { t: 'ordena', es: 'Ella es feliz', en: 'She is happy', extra: ['am','he'] },
       { t: 'escribe', es: 'Yo estoy feliz', resp: ['i am happy',"i'm happy",'im happy'] },
-      { t: 'elige', q: '¿Cómo se dice «Él es mi amigo»?', ops: ['He is my friend','She is my friend','You are my friend'], ok: 'He is my friend', say: 'He is my friend' }
+      { t: 'elige', q: '¿Cómo se dice «Él es mi amigo»?', ops: ['He is my friend','She is my friend','You are my friend'], ok: 'He is my friend', say: 'He is my friend' },
+      { t: 'di', es: 'Yo estoy feliz.', en: 'I am happy.', a: 'a1-1-3' }
     ] },
   { id: 'mi-dia', nombre: 'Mi día', sub: '10 palabras',
     palabras: ['water','food','house','work','day','time','want','have','today','a'],
@@ -403,11 +408,13 @@ const BIENVENIDA = [
       { t: 'pares', pares: [['Water','Agua'],['Food','Comida'],['House','Casa'],['Work','Trabajo']] },
       { t: 'elige', q: '¿Qué significa «I have a house»?', dice: 'I have a house', ops: ['Yo tengo una casa','Yo quiero una casa','Tú tienes una casa'], ok: 'Yo tengo una casa' },
       { t: 'ordena', es: 'Yo quiero agua', en: 'I want water', extra: ['have','food'] },
+      { t: 'di', es: 'Yo quiero agua, por favor.', en: 'I want water, please.', a: 'a1-1-4' },
       { t: 'escucha', en: 'I have work today', ops: ['Hoy tengo trabajo','Hoy quiero trabajo','Hoy tengo tiempo'], ok: 'Hoy tengo trabajo' },
       { t: 'ordena', es: 'Tú tienes tiempo', en: 'You have time', extra: ['want','day'] },
       { t: 'escribe', es: 'Yo quiero comida', resp: ['i want food'] },
       { t: 'elige', q: '¿Cómo se dice «día»?', ops: ['Day','Time','Today'], ok: 'Day', say: 'Day' },
-      { t: 'ordena', es: 'Yo tengo una casa', en: 'I have a house', extra: ['want','the'] }
+      { t: 'ordena', es: 'Yo tengo una casa', en: 'I have a house', extra: ['want','the'] },
+      { t: 'di', es: 'Yo tengo una casa.', en: 'I have a house.', a: 'a1-1-5' }
     ] },
   { id: 'repaso', nombre: 'Repaso', sub: 'Refuerza lo aprendido', palabras: [],
     pasos: [
@@ -417,10 +424,12 @@ const BIENVENIDA = [
       { t: 'escucha', en: 'She is happy today', ops: ['Ella está feliz hoy','Él está feliz hoy','Ella es mi amiga'], ok: 'Ella está feliz hoy' },
       { t: 'escribe', es: 'Buenos días', resp: ['good morning'] },
       { t: 'ordena', es: 'Tú tienes un amigo', en: 'You have a friend', extra: ['are','want'] },
+      { t: 'di', es: 'Yo estoy feliz hoy.', en: 'I am happy today.', a: 'a1-1-7' },
       { t: 'elige', q: '¿Qué significa «I want time»?', dice: 'I want time', ops: ['Yo quiero tiempo','Yo tengo tiempo','Yo quiero trabajo'], ok: 'Yo quiero tiempo' },
       { t: 'escribe', es: 'Yo tengo agua', resp: ['i have water'] },
       { t: 'ordena', es: 'Ella es mi maestra', en: 'She is my teacher', extra: ['he','am'] },
-      { t: 'elige', q: '¿Cómo se dice «buenas noches»?', ops: ['Good night','Good morning','Goodbye'], ok: 'Good night', say: 'Good night' }
+      { t: 'elige', q: '¿Cómo se dice «buenas noches»?', ops: ['Good night','Good morning','Goodbye'], ok: 'Good night', say: 'Good night' },
+      { t: 'di', es: 'Preséntate: di «yo soy» y tu nombre.', en: 'I am Osito.', a: 'a1-1-6', nombre: true }
     ] }
 ];
 
@@ -1324,7 +1333,7 @@ const LX = {"saludos":[4,[1668,1789,1698,368]],"yo-y-tu":[5,[9,17,15,379,153,461
 
 /* IA: hay sesión y se puede conversar. DICT: micrófono del navegador, si existe. */
 /* Actualización sola: si en la página hay una versión más nueva que la guardada en el teléfono, se carga al estar en el inicio. */
-const VERSION = '15';
+const VERSION = '16';
 let nuevaVersion = '';
 function actualizar() {
   if (!nuevaVersion || !['inicio', 'hoy', 'entrar', 'bienvenida'].includes(vista) || location.hash || location.search.includes('code=')) return;
@@ -1561,7 +1570,7 @@ function finDiag() {
 let ses = null;
 function empezar(i) {
   const l = LECCIONES[i]; vista = "leccion";
-  let pasos = (l.pasos || armar(l)).filter((p) => hayVoz() || p.t !== 'escucha');
+  let pasos = (l.pasos || armar(l)).filter((p) => (hayVoz() || p.t !== 'escucha') && (p.t !== 'di' || (IA && DICT))); // hablar solo donde hay micrófono y servidor
   const ingles = [...new Set(pasos.filter((p) => p.en).map((p) => p.en))];
   pasos = pasos.map((p) => {
     if (p.t !== 'escucha' || p.ok === p.en) return p;
@@ -1576,7 +1585,8 @@ function paso() {
   const s = ses, p = s.cola[0];
   if (!p) return s.diag ? finDiag() : final();
   wCallar(); // nada de la pregunta anterior sigue sonando
-  s.resp = null; s.estado = 'pensando'; s.ayudado = false;
+  s.resp = null; s.estado = 'pensando'; s.ayudado = false; boca = null;
+  if (p.t === 'di') return pasoDecir(p);
   let centro = '';
   const ver = p.t === 'tip' || p.t === 'carta'; // pantallas para mirar, sin respuesta
   if (p.t === 'carta') {
@@ -1714,11 +1724,11 @@ function veredicto(ok, r, sinCastigo) {
   const fallo = !ok && !sinCastigo;
   if (fallo && !s.diag && !s.libre) s.vidas--;
   pie.className = 'pie ' + (fallo ? 'mal' : 'bien');
-  const frases = ['Great job!', 'Correct!', 'Well done!', 'Nice!'], suenaR = r && (hayVoz() || (p.wid != null && !p.frase));
+  const frases = ['Great job!', 'Correct!', 'Well done!', 'Nice!'], suenaR = r && (r.voz || hayVoz() || (p.wid != null && !p.frase));
   pie.innerHTML = `<p class="veredicto">${fallo ? (s.diag ? 'Not yet.' : 'Almost. We will review it at the end.') : frases[s.hechos % frases.length]}</p>
     ${r ? `<div class="resultado">${suenaR ? `<button class="altavoz" id="otra-vez" aria-label="Listen again">${I.voz}</button>` : ''}<div><small>${[fallo ? 'Correct answer' : '', suenaR ? 'Listen again' : ''].filter(Boolean).join(' · ')}</small><b>${esc(r.en)}</b>${r.es ? `<span>${esc(r.es)}</span>` : ''}</div></div>` : ''}
     <button class="boton ${fallo ? 'peligro' : 'verde'}" id="seguir">Continue</button>`;
-  if (suenaR) { const oir = () => suena(p, r.di || r.en); pie.querySelector('#otra-vez').onclick = oir; oir(); } // siempre suena, bien o mal
+  if (suenaR) { const oir = () => { if (!r.voz) return suena(p, r.di || r.en); wCallar(); const a = new Audio(r.voz); sonando = a; a.onended = () => { if (sonando === a) sonando = null; }; a.play().catch(() => {}); }; pie.querySelector('#otra-vez').onclick = oir; oir(); } // siempre suena, bien o mal
   const oso = app.querySelector('.escena > img');
   if (oso) oso.classList.add(fallo ? 'tiembla' : 'salta');
   const v = app.querySelector('.vidas'); if (v) v.innerHTML = I.corazon + s.vidas;
@@ -1811,14 +1821,14 @@ const AVISOS_MIC = {
   otro: ['The microphone did not start. Try again.', 'El micrófono no arrancó. Recarga la página e intenta otra vez.']
 };
 async function fallaMic(codigo, detalle) {
-  const c = vista === 'leer' ? H : chat; if (!c) return;
+  const c = vista === 'leccion' ? boca : vista === 'leer' ? H : chat; if (!c) return;
   if (codigo === 'not_granted') {
     codigo = 'bloqueado';
     try { if ((await navigator.permissions.query({ name: 'microphone' })).state === 'prompt') codigo = 'preguntar'; } catch (e) {}
   }
   const a = AVISOS_MIC[codigo] || AVISOS_MIC.otro;
   c.aviso = { en: a[0], es: a[1] + ` [${[detalle, permisoMic, 'v' + VERSION].filter(Boolean).join(' · ')}]` };
-  if (vista === 'leer' && H === c) hPintar(); else if (chat === c && vista === 'hablar') hablar();
+  if (vista === 'leccion' && boca === c) bPintar(); else if (vista === 'leer' && H === c) hPintar(); else if (chat === c && vista === 'hablar') hablar();
 }
 /* Permiso del micrófono en esta página: '' (no se sabe), 'prompt' (va a preguntar), 'granted' o 'denied'.
    Se mira al entrar en Talk, para avisar antes de que la persona toque el botón. */
@@ -1981,7 +1991,7 @@ async function mandar(audio) {
 /* Micrófono: graba tu voz y se la envía a Gemini, que te escucha de verdad (palabras y pronunciación). */
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
   let grab = null, flujo = null, ctxAudio = null, vigia = null, pidiendo = 0;
-  const conMic = () => (vista === 'hablar' && chat) || (vista === 'leer' && H); // pantallas que graban: Talk y Stories
+  const conMic = () => (vista === 'hablar' && chat) || (vista === 'leer' && H) || (vista === 'leccion' && boca); // pantallas que graban: Talk, Shadowing y las lecciones
   const pintarMic = () => {
     if (!conMic()) return;
     const m = app.querySelector('#mic'), o = app.querySelector('#oye'), t = app.querySelector('#texto');
@@ -2001,7 +2011,7 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
       wCallar();
       const pedido = pidiendo = Date.now();
       // En Shadowing la persona oye su propia voz: sin los filtros de llamada del teléfono y con más calidad suena natural.
-      const leyendo = vista === 'leer';
+      const leyendo = vista !== 'hablar';
       let f = null;
       try { f = await navigator.mediaDevices.getUserMedia({ audio: leyendo ? { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 } : { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
       catch (e) {
@@ -2022,10 +2032,10 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Medi
         if (!r.hablo || blob.size < 800) return fallaMic('sin_voz');
         const data = await new Promise((ok) => { const l = new FileReader(); l.onloadend = () => ok(String(l.result).split(',')[1] || ''); l.onerror = () => ok(''); l.readAsDataURL(blob); });
         const mime = tipo.includes('webm') ? 'audio/webm' : tipo.includes('ogg') ? 'audio/ogg' : tipo.includes('mp4') ? 'audio/m4a' : tipo.split(';')[0];
-        if (data && vista === 'leer') hOyo({ mime, data }, blob); else if (data) mandar({ mime, data }); else fallaMic('otro');
+        if (data && vista === 'leccion') bOyo({ mime, data }, blob); else if (data && vista === 'leer') hOyo({ mime, data }, blob); else if (data) mandar({ mime, data }); else fallaMic('otro');
       };
       try { r.start(); } catch (e) { grab = null; soltar(); throw { code: 'otro', detalle: e && e.name }; }
-      oyendo = true; permisoMic = 'granted'; if (vista === 'hablar' && chat.aviso) { chat.aviso = null; hablar(); } else if (vista === 'leer' && H.aviso) { H.aviso = null; hPintar(); } else pintarMic();
+      oyendo = true; permisoMic = 'granted'; if (vista === 'hablar' && chat.aviso) { chat.aviso = null; hablar(); } else if (vista === 'leccion' && boca.aviso) { boca.aviso = null; bPintar(); } else if (vista === 'leer' && H.aviso) { H.aviso = null; hPintar(); } else pintarMic();
       // Corta solo: 1,8 s de silencio después de hablar, 15 s si nadie habla, 30 s como máximo. Tocar el botón rojo siempre envía.
       const t0 = Date.now(); let ultimaVoz = 0, piso = 0.02, medidor = null;
       try {

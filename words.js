@@ -34,7 +34,7 @@ function wCuenta() {
 function wCargar() {
   if (W.datos) return Promise.resolve(W.datos);
   if (!W.cargando) {
-    W.cargando = fetch('words.json?v=3').then((r) => { if (!r.ok) throw new Error('words'); return r.json(); })
+    W.cargando = fetch('words.json?v=4').then((r) => { if (!r.ok) throw new Error('words'); return r.json(); })
       .then((d) => { W.datos = d; W.orden = d.map((_, i) => i).sort((a, b) => d[a][6] - d[b][6]); return d; })
       .catch((e) => { W.cargando = null; throw e; });
   }

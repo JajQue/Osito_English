@@ -2,9 +2,9 @@
    Cada historia usa solo palabras y gramática de su unidad o de las anteriores. Las voces están en historias/<id>-<n>.mp3, y la versión lenta termina en -l.
    [id, unidad (0 = la primera), título, título en español, dibujo de escenas/, oraciones [inglés, español, voz a o b], preguntas [pregunta, bien, mal, mal]] */
 const HISTORIAS = [
-["a1-1-1",0,"Hello, Osito!","¡Hola, Osito!",1668,[["Hello! I am Osito.","¡Hola! Yo soy Osito.","a"],["I am happy today.","Hoy estoy feliz.","a"],["I have a friend.","Tengo una amiga.","a"],["She is Ana.","Ella es Ana.","a"],["Ana is my teacher.","Ana es mi profesora.","a"]],[["Osito is ___ today.","happy","hard","high"],["Ana is a ___.","teacher","dog","fish"]]],
+["a1-1-1",0,"Hello, Osito!","¡Hola, Osito!",1668,[["Hello! I am Osito.","¡Hola! Yo soy Osito.","a"],["I am happy today.","Hoy estoy feliz.","a"],["I have a friend.","Tengo una amiga.","a"],["She is Ana.","Ella es Ana.","a"],["Ana is my teacher.","Ana es mi profesora.","a"]],[["Osito is ___ today.","happy","hard","food"],["Ana is a ___.","teacher","dog","fish"]]],
 ["a1-1-2",0,"My food!","¡Mi comida!",190,[["I have a dog.","Tengo un perro.","a"],["He is Max.","Él es Max.","a"],["I have food today.","Hoy tengo comida.","a"],["No, Max!","¡No, Max!","a"],["This is my food!","¡Esta es mi comida!","a"]],[["Max is a ___.","dog","teacher","tree"],["I have ___ today.","food","a horse","a car"]]],
-["a1-1-3",0,"I want pizza","Quiero pizza",29,[["Good morning, Ana!","¡Buenos días, Ana!","a"],["I want pizza, please.","Quiero pizza, por favor.","a"],["Pizza? Look at the time!","¿Pizza? ¡Mira la hora!","b"],["Please! I am happy with pizza.","¡Por favor! Soy feliz con pizza.","a"],["Yes, you have pizza today.","Sí, hoy tienes pizza.","b"]],[["I want ___, please.","pizza","a house","water"],["I am ___ with pizza.","happy","high","hard"]]],
+["a1-1-3",0,"I want pizza","Quiero pizza",29,[["Good morning, Ana!","¡Buenos días, Ana!","a"],["I want pizza, please.","Quiero pizza, por favor.","a"],["Pizza? Look at the time!","¿Pizza? ¡Mira la hora!","b"],["Please! I am happy with pizza.","¡Por favor! Soy feliz con pizza.","a"],["Yes, you have pizza today.","Sí, hoy tienes pizza.","b"]],[["I want ___, please.","pizza","a house","water"],["I am ___ with pizza.","happy","food","hard"]]],
 ["a1-1-4",0,"My best friend","Mi mejor amiga",153,[["Look! She is Ana.","¡Mira! Ella es Ana.","a"],["She is my best friend.","Ella es mi mejor amiga.","a"],["She is a great teacher.","Es una gran profesora.","a"],["I have a nice day with Ana.","Paso un lindo día con Ana.","a"],["Good night, Ana!","¡Buenas noches, Ana!","a"]],[["Ana is my best ___.","friend","food","house"],["She is a great ___.","teacher","car","horse"]]],
 ["a1-2-1",1,"Two cats","Dos gatos",509,[["I have two cats.","Tengo dos gatos.","a"],["One cat is black.","Un gato es negro.","a"],["One cat is white.","Un gato es blanco.","a"],["The black cat is big.","El gato negro es grande.","a"],["The white cat is on my bed!","¡El gato blanco está en mi cama!","a"]],[["I have ___ cats.","two","five","ten"],["The big cat is ___.","black","white","red"],["The white cat is on my ___.","bed","hat","phone"]]],
 ["a1-2-2",1,"The yellow hat","El sombrero amarillo",657,[["I am Leo.","Yo soy Leo.","a"],["I have a yellow hat.","Tengo un sombrero amarillo.","a"],["The sun is hot today.","El sol está fuerte hoy.","a"],["Look! A big bird!","¡Mira! ¡Un pájaro grande!","a"],["Goodbye, yellow hat!","¡Adiós, sombrero amarillo!","a"]],[["The hat is ___.","yellow","blue","black"],["The ___ is hot today.","sun","cat","phone"],["The ___ is big.","bird","chair","bed"]]],
@@ -209,6 +209,14 @@ async function hOyo(audio, blob) { // llega la grabación
   H.voz = URL.createObjectURL(blob); H.intentos++;
   if (!IA) return hPintar();
   H.ocupado = true; hPintar();
+  const { r, aviso } = await oirLectura(audio);
+  if (!sigue()) return;
+  H.ocupado = false; H.aviso = aviso;
+  if (r) { H.dijo = r.dijo; H.res = hComparar(H.h.f[i][0], r.dijo); H.notas[i] = Math.max(H.notas[i] || 0, H.res.n / H.res.de); }
+  hPintar();
+}
+/* Envía la voz y recibe lo que se oyó, o un aviso para la persona. También la usan las lecciones. */
+async function oirLectura(audio) {
   let aviso = null, r = null;
   try {
     const { data, error } = await Promise.race([sb.functions.invoke('osito', { body: { leer: true, audio } }), new Promise((_, no) => setTimeout(() => no({ code: 'lento' }), 20000))]);
@@ -219,10 +227,7 @@ async function hOyo(audio, blob) { // llega la grabación
     aviso = { audio: { en: 'I did not hear English words. Speak close to the phone and try again.' }, limite_diario: { en: 'You used all your voice checks today. You can still listen, repeat and compare: tap Osito, then You.' },
       red: { en: 'No connection. You can still compare: tap Osito, then You.' }, sin_sesion: { en: 'Your session ended. Close the app, open it and sign in again.' } }[e && e.code] || { en: 'I could not check your voice now. Compare it yourself: tap Osito, then You.' };
   }
-  if (!sigue()) return;
-  H.ocupado = false; H.aviso = aviso;
-  if (r) { H.dijo = r.dijo; H.res = hComparar(H.h.f[i][0], r.dijo); H.notas[i] = Math.max(H.notas[i] || 0, H.res.n / H.res.de); }
-  hPintar();
+  return { r, aviso };
 }
 function hOtra() {
   if (DICT) DICT.cancelar();

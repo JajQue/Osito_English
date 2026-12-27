@@ -16,6 +16,7 @@ App para aprender inglés desde el español, estilo juego, con Osito como mascot
 | `audio/` | Un audio por palabra; el nombre es la posición de la palabra en `words.json`. |
 | `escenas.js` y `escenas/` | Ilustraciones estilo anime, una por oración de ejemplo, para las 500 palabras de A1 (creadas con Gemini). El nombre es la posición de la palabra en `words.json`. |
 | `historias.js` y `historias/` | Stories: 32 historias propias de A1 (4 por unidad) y dos audios por oración (normal y lento, terminado en `-l`), creados con Kokoro versión completa, voces `af_heart` y `af_bella` (licencia Apache 2.0). El nombre es la historia y el número de oración. |
+| `voz.js` y `frases/` | Ejercicios de hablar dentro de las lecciones (`t: 'di'`), por ahora en la unidad 1 de A1, y el audio modelo de cada frase. |
 | `vendor/supabase.js` | Librería de Supabase (versión 2.119.2), incluida para no depender de otro sitio. |
 | `supabase/migrations/` | Tablas y reglas de seguridad de la base de datos. |
 | `supabase/functions/osito/` | Función del servidor que conversa con Gemini. |
